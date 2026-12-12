@@ -587,8 +587,9 @@ $("s-guide").addEventListener("touchstart", e => tx0 = e.touches[0].clientX, { p
 $("s-guide").addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx0; if (dx < -50 && GUIDE_I < GUIDE.length - 1) { GUIDE_I++; renderGuide(); } else if (dx > 50 && GUIDE_I > 0) { GUIDE_I--; renderGuide(); } });
 
 /* ============ KANAL ============ */
-const openChannel = () => { const u = "https://t.me/" + ((ME && ME.channel) || "izumidan"); try { tg.openTelegramLink(u); } catch (e) { window.open(u, "_blank"); } };
-$("gateGo").onclick = openChannel; $("homeCh").onclick = openChannel;
+const openLink = u => { if (!u) return; try { tg.openTelegramLink(u); } catch (e) { window.open(u, "_blank"); } };
+$("gateGo").onclick = () => openLink((ME && ME.channelLink) || "https://t.me/izumidan");
+$("homeCh").onclick = () => openLink("https://t.me/izumidan");
 $("gateAbout").onclick = () => guide("s-gate"); $("homeAbout").onclick = () => guide("s-home");
 $("gateCheck").onclick = async () => {
   $("gateErr").textContent = "";
@@ -607,7 +608,6 @@ function home() {
   const B = [["road","send","Yo'lda","Hali ochilmagan maktublar","#6b0020","#f7e9ec"],["balloon","balloon","Havo sharida","Hech kimga uchirgan xatlarim","#2f4f8f","#e3e8f1"],["past","archive","O'tmish qutisi","O'tmishdagi menga yozganlarim","#5d4680","#ece4f3"]];
   $("homeBoxes").innerHTML = B.map(b => `<button class="bx" data-b="${b[0]}"><i class="ti ti-${b[1]}" style="color:${b[4]};font-size:20px"></i><div class="tt">${uz(b[2])}</div><div class="ss">${uz(b[3])}</div>${c[b[0]] ? `<div class="n" style="background:${b[5]};color:${b[4]}">${c[b[0]]} ta xat</div>` : ""}</button>`).join("");
   $("homeBoxes").querySelectorAll(".bx").forEach(b => b.onclick = () => withPin(() => openBox(b.dataset.b)));
-  $("homeChName").textContent = "@" + ((ME && ME.channel) || "izumidan");
   show("s-home", { push: false });
 }
 $("arrBanner").onclick = () => withPin(async () => {
@@ -921,7 +921,7 @@ $("rdBack").onclick = goBack;
 
 /* ============ ISHGA TUSHIRISH ============ */
 async function flow() {
-  if (!ME.subscribed) { applyTheme(null); setBg("home"); $("gateCh").textContent = "@" + ME.channel; $("gateIll").innerHTML = envHTML("friend", { seal: "feather" }, 200); return show("s-gate", { push: false }); }
+  if (!ME.subscribed) { applyTheme(null); setBg("home"); $("gateCh").textContent = ME.channel; $("gateGo").style.display = ME.channelLink ? "" : "none"; $("gateIll").innerHTML = envHTML("friend", { seal: "feather" }, 200); return show("s-gate", { push: false }); }
   let seen = false; try { seen = !!localStorage.getItem("mm_guide"); } catch (e) {}
   if (!seen) return guide();
   if (!ME.hasPin) return pinSetup(false);
