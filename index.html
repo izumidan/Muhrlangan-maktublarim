@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Muhrlangan maktublar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.57.0/dist/tabler-icons.min.css">
+<style>
+:root{--cream:#fdf9f5;--ink:#3d2a22;--soft:#7a6658;--muted:#8a7466;--bordo:#6b0020;--line:#e3d7c6;--ac:#6b0020;--acText:#fdf9f5;--txt:#3d2a22;--sub:#7a6658;--edge:#e3d7c6;--tint:#f4ece2}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--cream);color:var(--ink);font-family:Fredoka,'Trebuchet MS',sans-serif;font-size:15px;min-height:100%}
+body{overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+#bg{position:fixed;inset:0;z-index:0;background:var(--cream) center bottom/100% auto no-repeat;transition:background-image .3s}
+#bg:after{content:"";position:absolute;inset:0;background:#fdf9f5;opacity:var(--veil,0);transition:opacity .3s}
+.card{background:#fdf9f5e6;border-radius:20px;padding:14px 12px;box-shadow:0 2px 14px #3d2a2212}
+.scr{display:none;position:relative;z-index:1;min-height:100vh;padding:14px 18px calc(24px + env(safe-area-inset-bottom));flex-direction:column}
+.scr.on{display:flex}
+h1{font-size:26px;font-weight:600;color:var(--bordo);text-align:center;line-height:1.15}
+h2{font-size:21px;font-weight:600;line-height:1.2}
+.sub{font-size:14px;color:var(--soft);text-align:center;margin-top:3px;line-height:1.45}
+.hint{font-size:12px;color:var(--muted);line-height:1.45}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;padding:14px;font-size:16px;font-weight:500;background:var(--ac);color:var(--acText);margin-top:12px;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.5}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:12px;font-size:15px;border:1.5px solid var(--ac);color:var(--ac);margin-top:8px;background:#fffffff0}
+.row{display:flex;align-items:center;gap:10px;background:#fffffff2;border:1px solid var(--edge);border-radius:12px;padding:11px 13px;margin-top:8px;font-size:15px;width:100%;text-align:left}
+.row .ti{font-size:19px;color:var(--ac)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:34px}
+.ib{width:34px;height:34px;border-radius:50%;background:#ffffffd9;border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;font-size:18px}
+.err{color:#a3335f;font-size:13px;margin-top:6px;text-align:center;min-height:18px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#3d2a22;color:#fdf9f5;padding:11px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;z-index:60;max-width:86vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{width:30px;height:30px;border:3px solid #e3d5c4;border-top-color:var(--bordo);border-radius:50%;animation:sp 1s linear infinite;margin:auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* konvert va muhr */
+.env{position:relative;border-radius:8px;overflow:hidden;flex-shrink:0}
+.env .fl{position:absolute;left:0;top:0;width:0;border-left-color:transparent!important;border-right-color:transparent!important;border-style:solid;border-bottom:0}
+.env .stamp{position:absolute;right:6%;top:8%;width:15%;aspect-ratio:5/6;border:1.5px dashed;background:#fdf9f5;display:flex;align-items:center;justify-content:center}
+.seal{position:absolute;left:50%;transform:translateX(-50%)}
+.seal svg{display:block;width:100%;height:100%}
+.seal i,.seal b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.seal b{font-family:Georgia,serif;font-weight:700}
+
+/* bosh sahifa */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-top:16px}
+.kcard{display:flex;flex-direction:column;align-items:center;text-align:center}
+.kcard .t{margin-top:8px;font-size:16px;font-weight:500}.kcard .s{font-size:12.5px;margin-top:1px}
+.banner{display:flex;align-items:center;gap:10px;background:#f4ece2f2;border:1.5px dashed var(--bordo);border-radius:12px;padding:10px 12px;margin-top:18px;width:100%;text-align:left;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{background:#f7e3e6f2}}
+.boxes{display:flex;gap:8px}
+.bx{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:9px 4px;border:1px solid #ece3d6;border-radius:12px;background:#fffffff2}
+.bx .tt{font-size:13px;font-weight:500}.bx .ss{font-size:10.5px;color:var(--muted);line-height:1.25;min-height:26px}
+.bx .n{margin-top:auto;font-size:11.5px;font-weight:500;border-radius:8px;padding:1px 9px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #d9cbb8;background:#fffffff0;border-radius:20px;padding:6px 14px;font-size:13px;color:var(--bordo)}
+
+/* yozish */
+.paper{position:relative;border-radius:12px;padding:10px 14px 14px 32px;min-height:220px;font-size:16px;line-height:28px;outline:none;word-wrap:break-word;overflow-wrap:anywhere}
+.paper.daftar{background:#fffdf6 repeating-linear-gradient(#fffdf6 0 27px,var(--rule) 27px 28px);background-position:0 9px;border:1px solid var(--edge)}
+.paper.daftar:before{content:"";position:absolute;left:21px;top:0;bottom:0;width:1.5px;background:var(--margin)}
+.paper.kraft{background:#d9b892;color:#3b2a1a;border:1px solid #a87c4f;box-shadow:inset 0 0 0 4px #c9a47a,inset 0 0 22px 8px #8a5a2e66}
+.paper.gulli{background:#fffaf2;border:1px solid #ecd2dc}
+.paper.gulli:before,.paper.gulli:after{content:"\2740";position:absolute;color:#d07a98;font-size:22px;line-height:1}
+.paper.gulli:before{left:6px;top:6px}.paper.gulli:after{right:8px;bottom:6px}
+.paper[contenteditable]:empty:after{content:attr(data-ph);color:#a3aa98}
+.paper .q{color:var(--ac);font-size:13px;line-height:28px;user-select:none}
+.paper .q:before{content:"\2753 "}
+.tools{display:flex;gap:6px;margin-top:8px}
+.tb{width:38px;height:38px;border-radius:10px;background:#fff;border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--txt)}
+.tb.on{background:var(--tint);border-color:var(--ac)}
+.tb.wide{flex:1;width:auto;gap:6px;font-size:14px;color:var(--ac);background:var(--tint)}
+.photo{position:relative;display:inline-block;margin-top:10px;transform:rotate(-3deg);border:6px solid #fff;box-shadow:0 1px 3px #0002}
+.photo img{display:block;max-width:180px;max-height:150px}
+.photo .x{position:absolute;right:-12px;top:-12px;width:26px;height:26px;border-radius:50%;background:#3d2a22;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.moods{display:flex;gap:6px;flex-wrap:wrap}.moods button{font-size:22px;width:42px;height:42px;border-radius:12px;background:#fff;border:1px solid var(--edge)}
+.moods button.on{border:2px solid var(--ac);background:var(--tint)}
+.lbl{font-size:14px;font-weight:500;margin:14px 0 6px;color:var(--txt)}
+.wish{display:flex;gap:8px;align-items:center;margin-top:6px}
+.wish input{flex:1;border:1px solid var(--edge);border-radius:10px;padding:9px 11px;background:#fff;font-size:14px}
+.inp{width:100%;border:1px solid var(--edge);border-radius:12px;padding:11px 13px;background:#fff;font-size:15px}
+.modes{display:flex;gap:8px}
+.mode{flex:1;border-radius:12px;padding:10px 6px;text-align:center;font-size:13px;background:#fff;border:1px solid var(--edge);color:var(--txt)}
+.mode .ti{font-size:20px}.mode.on{background:#f7e9ec;border:2px solid var(--bordo);color:var(--bordo)}
+.izoh{position:relative;margin-top:10px;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.5;background:#f7e9ec;color:#5a1a2c}
+.izoh .st{display:flex;gap:8px;margin-top:5px;font-size:12.5px}
+.dateBox{position:relative}.dateBox input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+
+/* bottom sheet */
+.shade{position:fixed;inset:0;background:#28201466;z-index:40;opacity:0;pointer-events:none;transition:.25s}
+.shade.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--cream);border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#d9cfc2;margin:0 auto 10px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);row-gap:11px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#5a463a}
+.sw .d{width:38px;height:38px;border-radius:50%}
+.sw.on .d{outline:2.5px solid var(--ink);outline-offset:2px}.sw.on{font-weight:500}
+.sym .d{background:#efe6d8;color:#6b4e0e;display:flex;align-items:center;justify-content:center;font-size:18px}
+.sym.on .d{background:var(--sealc,#d4a52c);color:#fff}
+.papers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;font-size:11.5px;text-align:center;color:#5a463a}
+.papers .p{height:46px;border-radius:6px;margin-bottom:3px}.papers .on .p{outline:2.5px solid var(--ink);outline-offset:2px}.papers .on{font-weight:500}
+.qlist button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--edge);border-radius:12px;padding:11px 13px;margin-top:7px;font-size:14.5px}
+
+/* PIN */
+.dots{display:flex;gap:16px;justify-content:center;margin:22px 0 8px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--bordo)}
+.dots i.f{background:var(--bordo)}
+.dots.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.keys{display:grid;grid-template-columns:repeat(3,72px);gap:14px 26px;justify-content:center;margin-top:16px}
+.keys button{height:62px;border-radius:50%;background:#fffffff2;border:1px solid var(--line);font-size:24px;font-weight:500}
+.keys button:active{background:#f4ece2}
+
+/* qo'llanma */
+.gdots{display:flex;justify-content:center;gap:7px;margin-top:auto;padding-top:14px}
+.gdots i{width:8px;height:8px;border-radius:5px;background:#e3d5c4;transition:.3s}.gdots i.on{width:22px;background:var(--bordo)}
+.ill{display:flex;align-items:center;justify-content:center;position:relative;min-height:280px}
+
+/* ro'yxat */
+.item{display:flex;align-items:center;gap:11px;background:#fffffff2;border:1px solid var(--edge);border-radius:12px;padding:10px;margin-top:8px;width:100%;text-align:left}
+.item .t{font-size:14px}.item .m{font-size:11.5px;color:var(--sub);margin-top:1px}
+.ystamp{width:44px;height:44px;border-radius:50%;border:2px solid #a3335f;color:#a3335f;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.empty{text-align:center;padding:26px 10px}
+.empty .ti{font-size:40px}
+
+/* o'qish */
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;gap:8px}
+.readp{min-height:0}
+.readp .stampY{position:absolute;right:10px;top:8px;width:58px;height:58px;border-radius:50%;border:2px solid #a3335f;color:#a3335f;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);line-height:1.05;background:#fffdf6cc}
+.wrow{display:flex;align-items:center;gap:8px;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px;background:#fff;border:1px solid var(--edge)}
+.wrow .mk{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid var(--edge)}
+.wrow .mk.done{background:#5a7a3a;color:#fff;border-color:#5a7a3a}.wrow .mk.wait{background:#e8c25a;color:#3b2c06;border-color:#e8c25a}
+
+/* animatsiyalar */
+.bigEnv{margin:10px auto 0;cursor:pointer}
+.bigEnv .seal{transition:transform .5s}
+.cracked .seal .h1{animation:hl .7s forwards}.cracked .seal .h2{animation:hr .7s forwards}
+@keyframes hl{to{transform:translate(-30px,40px) rotate(-40deg);opacity:0}}
+@keyframes hr{to{transform:translate(30px,40px) rotate(40deg);opacity:0}}
+.cracked .fl{animation:flap .6s .35s forwards;transform-origin:top}
+@keyframes flap{to{transform:scaleY(-1)}}
+.fold{animation:fold 1.6s ease-in-out forwards}
+@keyframes fold{0%{transform:scale(1)}40%{transform:scaleY(.5)}70%{transform:scale(.8)}100%{transform:scale(.8) translateY(0)}}
+.pop{animation:pop .45s .9s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:translateX(-50%) scale(2.2);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.fly{animation:fly 3s .4s ease-in forwards}
+@keyframes fly{to{transform:translateY(-520px) rotate(6deg);opacity:.2}}
+.rise{animation:rise .6s both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.letterUp{animation:lu .9s .2s both}@keyframes lu{from{opacity:0;transform:translateY(40px)}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<!-- yuklanmoqda -->
+<section class="scr on" id="s-load"><div style="margin:auto;text-align:center"><div class="spin"></div><div class="hint" id="loadMsg" style="margin-top:14px">Pochta ochilmoqda…</div></div></section>
+
+<!-- kanalga obuna -->
+<section class="scr" id="s-gate">
+  <div style="margin:auto 0;text-align:center">
+    <div id="gateIll" style="display:flex;justify-content:center"></div>
+    <h1 style="margin-top:22px">Muhrlangan maktublar</h1>
+    <div class="sub" style="font-size:15px;margin-top:8px">Ilovadan foydalanish uchun avval <b id="gateCh" style="color:var(--bordo)">@izumidan</b> kanaliga obuna bo'ling</div>
+    <button class="btn" id="gateGo"><i class="ti ti-brand-telegram"></i> Kanalga o'tish</button>
+    <button class="btn2" id="gateCheck"><i class="ti ti-check"></i> Obuna bo'ldim</button>
+    <div class="err" id="gateErr"></div>
+    <button class="pill" id="gateAbout" style="margin-top:8px"><i class="ti ti-info-circle"></i> Ilova haqida</button>
+  </div>
+</section>
+
+<!-- qo'llanma -->
+<section class="scr" id="s-guide">
+  <div style="display:flex;justify-content:flex-end;min-height:22px"><button class="hint" id="gSkip" style="font-size:14px">O'tkazib yuborish</button></div>
+  <div id="gBody" style="display:flex;flex-direction:column"></div>
+  <div class="gdots" id="gDots"></div>
+  <button class="btn" id="gNext">Keyingisi</button>
+</section>
+
+<!-- PIN o'rnatish -->
+<section class="scr" id="s-pinset">
+  <div class="top"><button class="ib" id="psBack" style="visibility:hidden"><i class="ti ti-arrow-left"></i></button><div></div><div style="width:34px"></div></div>
+  <div style="text-align:center;margin-top:6px"><div class="seal" style="position:relative;left:auto;transform:none;width:76px;height:76px;margin:0 auto" id="psSeal"></div></div>
+  <h2 style="text-align:center;margin-top:12px;color:var(--bordo)" id="psTitle">PIN kod o'ylab toping</h2>
+  <div class="sub" id="psSub">Qutilaringiz va maktublaringiz shu 4 raqam bilan ochiladi</div>
+  <div id="psPad"></div>
+  <div id="psHint" style="display:none;margin-top:18px">
+    <div class="lbl">Eslatma</div>
+    <input class="inp" id="psHintIn" maxlength="80" placeholder="Faqat siz tushunadigan eslatma bo'lsin">
+    <div class="hint" style="margin-top:6px">PINni unutsangiz, shu eslatma ko'rsatiladi.</div>
+    <div class="err" id="psErr"></div>
+    <button class="btn" id="psSave">Saqlash</button>
+  </div>
+</section>
+
+<!-- PIN kiritish -->
+<section class="scr" id="s-pin">
+  <div class="top"><button class="ib" id="pinBack"><i class="ti ti-arrow-left"></i></button><div></div><div style="width:34px"></div></div>
+  <div style="text-align:center"><div class="seal" style="position:relative;left:auto;transform:none;width:76px;height:76px;margin:0 auto" id="pinSeal"></div></div>
+  <h2 style="text-align:center;margin-top:12px;color:var(--bordo)">PIN kodni kiriting</h2>
+  <div class="sub">Maktublaringizni faqat siz ochasiz</div>
+  <div id="pinPad"></div>
+  <div class="err" id="pinErr"></div>
+  <div id="pinHintBox" style="display:none;margin-top:8px;text-align:center"><span class="pill" style="border-style:dashed"><i class="ti ti-bulb"></i> <span id="pinHintTx"></span></span></div>
+  <div style="display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap">
+    <button class="pill" id="pinShowHint"><i class="ti ti-bulb"></i> Eslatmani ko'rish</button>
+    <button class="pill" id="pinReset"><i class="ti ti-refresh"></i> PINni yangilash</button>
+  </div>
+</section>
+
+<!-- bosh sahifa -->
+<section class="scr" id="s-home">
+  <h1 style="margin-top:4px;font-size:27px">Muhrlangan maktublar</h1>
+  <div class="sub" style="font-size:15px">Kimga yozasiz?</div>
+  <div class="grid" id="homeGrid"></div>
+  <button class="banner" id="arrBanner" style="display:none"><i class="ti ti-mail-opened" style="color:var(--bordo);font-size:22px"></i><div style="flex:1"><div style="font-size:15px;font-weight:500;color:var(--bordo)" id="arrTx">Sizga 1 ta maktub keldi</div><div class="hint" style="font-size:12.5px">Muhrni sindirish uchun bosing</div></div><i class="ti ti-chevron-right" style="color:var(--bordo)"></i></button>
+  <div style="font-size:15px;font-weight:500;color:var(--bordo);margin:16px 0 8px">Mening qutilarim</div>
+  <div class="boxes" id="homeBoxes"></div>
+  <button style="text-align:center;margin-top:14px;font-size:13.5px;color:var(--muted)" id="homeCh"><i class="ti ti-brand-telegram"></i> <b style="color:var(--bordo);font-weight:600" id="homeChName">@izumidan</b> Telegram kanaliga obuna bo'ling</button>
+  <div style="display:flex;justify-content:center;margin-top:8px"><button class="pill" id="homeAbout"><i class="ti ti-info-circle"></i> Ilova haqida</button></div>
+</section>
+
+<!-- yozish -->
+<section class="scr" id="s-write">
+  <div class="top"><button class="ib" id="wBack"><i class="ti ti-arrow-left"></i></button><h2 id="wTitle" style="font-size:20px">Kelajakdagi o'zimga</h2><div style="width:34px"></div></div>
+  <div class="sub" id="wSub" style="margin-bottom:6px"></div>
+  <div id="wTo" style="display:none"><input class="inp" id="wToIn" maxlength="40" placeholder="Kimga? Do'stingizning ismi"></div>
+  <div id="wYear" style="display:none"><div class="row" style="margin-top:4px"><i class="ti ti-calendar-time"></i><div style="flex:1">Kimga: <select id="wYearIn" style="border:0;background:none;font-weight:500;font-size:15px"></select><span>-yildagi menga</span></div></div></div>
+  <div class="tools">
+    <button class="tb" id="tBold" style="font-weight:600">B</button>
+    <button class="tb" id="tItal" style="font-style:italic;font-family:Georgia,serif">I</button>
+    <button class="tb" id="tPhoto"><i class="ti ti-photo"></i></button>
+    <button class="tb wide" id="tQ"><i class="ti ti-message-question"></i>Savollar</button>
+  </div>
+  <input type="file" accept="image/*" id="photoIn" style="display:none">
+  <div class="paper daftar" id="wPaper" contenteditable="true" style="margin-top:8px"></div>
+  <div id="wPhoto"></div>
+  <div class="hint" style="text-align:right;margin-top:4px" id="wCount">0 / 3000</div>
+  <div id="wWishes" style="display:none">
+    <button class="row" id="wWishTog"><i class="ti ti-sparkles"></i><div style="flex:1">Niyatlarim</div><span class="hint" id="wWishN"></span><i class="ti ti-chevron-down" style="color:#8a8f80"></i></button>
+    <div id="wWishBox" style="display:none;padding:2px 2px 0">
+      <div class="hint" style="margin-top:8px">Maktub ochilganda niyatlaringiz amalga oshganini belgilaysiz</div>
+      <div id="wWishList"></div>
+      <button class="hint" id="wWishAdd" style="margin-top:8px;color:var(--ac);font-size:14px"><i class="ti ti-plus"></i> Niyat qo'shish</button>
+    </div>
+  </div>
+  <div class="lbl">Bugungi kayfiyatingiz</div>
+  <div class="moods" id="wMoods"></div>
+  <button class="row" id="wDeco" style="margin-top:14px"><i class="ti ti-palette"></i><div style="flex:1">Bezash</div><div id="wDecoMini"></div><i class="ti ti-chevron-right" style="color:#8a8f80"></i></button>
+  <div id="wDate" style="display:none">
+    <div class="row dateBox"><i class="ti ti-calendar"></i><div style="flex:1" id="wDateTx">Sanani tanlang</div><span class="hint" id="wDateN"></span><input type="date" id="wDateIn"></div>
+    <div class="hint" style="text-align:center;margin-top:5px">Shu kuni maktub ochiladi</div>
+  </div>
+  <div id="wMode" style="display:none">
+    <div class="lbl">Do'stingiz qanday bilsin?</div>
+    <div class="modes"><button class="mode on" data-m="surprise"><i class="ti ti-gift"></i><br>Syurpriz bo'lsin</button><button class="mode" data-m="wait"><i class="ti ti-hourglass"></i><br>Kutib tursin</button></div>
+    <div class="izoh" id="wModeIz"></div>
+  </div>
+  <div class="err" id="wErr"></div>
+  <button class="btn" id="wSend"><i class="ti ti-lock"></i> <span id="wSendTx">Muhrlash va jo'natish</span></button>
+</section>
+
+<!-- jo'natildi -->
+<section class="scr" id="s-sent">
+  <div style="margin:auto 0;text-align:center">
+    <div id="sentIll" style="height:230px;position:relative;display:flex;align-items:center;justify-content:center"></div>
+    <div class="card"><h2 id="sentH">Maktubingiz yo'lga chiqdi!</h2>
+    <div class="sub" id="sentP" style="font-size:15px"></div>
+    <div id="sentExtra"></div>
+    <button class="btn" id="sentMore">Yana yozish</button>
+    <button class="btn2" id="sentHome">Bosh sahifa</button></div>
+  </div>
+</section>
+
+<!-- qutilar -->
+<section class="scr" id="s-box">
+  <div class="top"><button class="ib" id="bxBack"><i class="ti ti-arrow-left"></i></button><div></div><div style="width:34px"></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><i class="ti" id="bxIcon" style="font-size:24px"></i><h2 id="bxTitle">Yo'ldagi maktublar</h2></div>
+  <div class="hint" id="bxIz" style="font-size:13px;margin:4px 0 6px"></div>
+  <div id="bxList"></div>
+  <div id="bxOpened"></div>
+</section>
+
+<!-- muhrlangan konvert -->
+<section class="scr" id="s-env">
+  <div class="top"><button class="ib" id="envBack"><i class="ti ti-arrow-left"></i></button><div></div><div style="width:34px"></div></div>
+  <div style="margin:auto 0;text-align:center">
+    <div class="sub" id="envFrom">Kimdan: 2026-yildagi siz</div>
+    <h2 id="envH" style="margin:2px 0 12px">O'tmishdan maktub</h2>
+    <div id="envBox" style="display:flex;justify-content:center"></div>
+    <div id="envCount" style="display:none"></div>
+    <div style="margin-top:16px;font-size:14px;color:var(--bordo)" id="envTap"><i class="ti ti-hand-finger"></i> Muhrni sindirish uchun bosing</div>
+    <div class="err" id="envErr"></div>
+    <div id="envExtra" class="card" style="display:none;margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- o'qish -->
+<section class="scr" id="s-read">
+  <div class="top"><button class="ib" id="rdBack"><i class="ti ti-arrow-left"></i></button><div class="hint" id="rdTop"></div><div style="width:34px"></div></div>
+  <div class="letterUp">
+    <div class="paper readp" id="rdPaper"></div>
+    <div id="rdWishes"></div>
+    <div id="rdBtns"></div>
+  </div>
+</section>
+
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ SOZLAMALAR ============ */
+const FN_URL = "https://vezrcrkxtglsfzepbnoq.supabase.co/functions/v1/Muhrlangan-maktub";
+const DEMO = !FN_URL;         // FN_URL bo'sh bo'lsa, ilova sinov rejimida ishlaydi
+const BG = {"past": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODQ0IiB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCI+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbGw9IiNmNGYwZmEiLz48ZGVmcz4gPGZpbHRlciBpZD0id2MiIHg9Ii0xMCUiIHk9Ii0xMCUiIHdpZHRoPSIxMjAlIiBoZWlnaHQ9IjEyMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjAyNSIgbnVtT2N0YXZlcz0iMyIgc2VlZD0iMTMiIHJlc3VsdD0ibiIvPjxmZURpc3BsYWNlbWVudE1hcCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJuIiBzY2FsZT0iMTAiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxLjQiLz48L2ZpbHRlcj4gPGZpbHRlciBpZD0ibG4iPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjA2IiBudW1PY3RhdmVzPSIyIiBzZWVkPSIzIiByZXN1bHQ9Im4iLz48ZmVEaXNwbGFjZW1lbnRNYXAgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0ibiIgc2NhbGU9IjMiLz48L2ZpbHRlcj4gPGZpbHRlciBpZD0icGFwZXIiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjkiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjUiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMC40NSAwIDAgMCAwIDAuMzggMCAwIDAgMCAwLjMgMCAwIDAgMC4wNSAwIi8+PC9maWx0ZXI+IDwvZGVmcz4gPGcgZmlsdGVyPSJ1cmwoI3djKSIgb3BhY2l0eT0iLjYiPiA8cmVjdCB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCIgZmlsbD0iI2QzYzhlOCIvPiA8cGF0aCBkPSJNMzAwIDEyMCBhNDIgNDIgMCAxIDAgMzAgNzAgYTM0IDM0IDAgMSAxIC0zMCAtNzBaIiBmaWxsPSIjZjZlYmJmIi8+IDxnIGZpbGw9IiNmYmYzZDAiPjxjaXJjbGUgY3g9IjQwIiBjeT0iNzAiIHI9IjMiLz48Y2lyY2xlIGN4PSIxMTAiIGN5PSIxMzAiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjE5MCIgY3k9IjYwIiByPSIzLjUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjIzMCIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMjUwIiByPSIyIi8+PGNpcmNsZSBjeD0iMzUwIiBjeT0iMzAwIiByPSIzIi8+PGNpcmNsZSBjeD0iMjQwIiBjeT0iMTgwIiByPSIyLjUiLz48Y2lyY2xlIGN4PSI5MCIgY3k9IjM0MCIgcj0iMiIvPjxjaXJjbGUgY3g9IjMzMCIgY3k9IjQyMCIgcj0iMi41Ii8+PC9nPiA8cGF0aCBkPSJNMTkwIDQwIGw1IDEyIDEyIDUgLTEyIDUgLTUgMTIgLTUgLTEyIC0xMiAtNSAxMiAtNVoiIGZpbGw9IiNmYmYzZDAiLz48cGF0aCBkPSJNODAgMTkwIGw0IDkgOSA0IC05IDQgLTQgOSAtNCAtOSAtOSAtNCA5IC00WiIgZmlsbD0iI2ZiZjNkMCIvPiA8cGF0aCBkPSJNMCA2NDAgUTEwMCA2MDAgMjAwIDYzMCBUMzkwIDYxMCBWODQ0IEgwWiIgZmlsbD0iIzlmYjI3YyIvPiA8cGF0aCBkPSJNMTc2IDUyOCBoNDAgdjI5MiBoLTQwWiIgZmlsbD0iI2I0OGZkMCIvPjxwYXRoIGQ9Ik0xOTAgNTQwIHYyNzAgTTIwMyA1NjAgdjI0MCIgc3Ryb2tlPSIjOWE3NmI4IiBzdHJva2Utd2lkdGg9IjIiLz4gPHBhdGggZD0iTTE3NiA2MjAgTDExMiA1MzAgTDEyNiA1MzAgTDE3NiA1OThaIiBmaWxsPSIjYTE3Y2MwIi8+IDxwYXRoIGQ9Ik05MCA0NzAgUTkwIDQwMCAxNDAgMzk1IEgyNTAgUTMwMCA0MDAgMzAwIDQ3MCBWNTIwIEg5MFoiIGZpbGw9IiNjNGE4ZGUiLz4gPHBhdGggZD0iTTkwIDQ3MCBROTAgNDAwIDE0MCAzOTUgUTEyNSA0MDUgMTIyIDQ3MCBWNTIwIEg5MFoiIGZpbGw9IiNhODhiYzgiLz4gPHJlY3QgeD0iODAiIHk9IjUxNSIgd2lkdGg9IjIzMiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiM4YTZmYTgiLz4gPHJlY3QgeD0iMjMyIiB5PSIzNTAiIHdpZHRoPSI4IiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2Q4YjBjNCIvPjxwYXRoIGQ9Ik0yNDAgMzUyIEgyOTAgVjM4NSBIMjQwWiIgZmlsbD0iI2QwNjQ4YiIvPiA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTAgNDY4KSByb3RhdGUoLTYpIj48cmVjdCB3aWR0aD0iNDYiIGhlaWdodD0iMzAiIGZpbGw9IiNmZGY5ZjUiLz48cGF0aCBkPSJNMCAwIEwyMyAxNiBMNDYgMCIgc3Ryb2tlPSIjYTMzMzVmIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L2c+IDxwYXRoIGQ9Ik00MCA2NTAgbDYgLTMwIE01MCA2NTIgbC0zIC0yMiBNMTMwIDgyMCBsNSAtMjYgTTMwMCA2NDAgbDQgLTI2IE0zMTIgNjQ0IGwtNCAtMjAgTTI2MCA4MzAgbDQgLTIyIiBzdHJva2U9IiM2ZjhhNGEiIHN0cm9rZS13aWR0aD0iNCIvPiA8Y2lyY2xlIGN4PSI1MiIgY3k9IjYyNSIgcj0iNyIgZmlsbD0iI2U4YTNiOCIvPjxjaXJjbGUgY3g9IjMwNSIgY3k9IjYxOCIgcj0iNiIgZmlsbD0iI2ZiZjNkMCIvPjxjaXJjbGUgY3g9IjEzNSIgY3k9Ijc5NiIgcj0iNiIgZmlsbD0iI2U4YTNiOCIvPiA8L2c+IDxnIGZpbHRlcj0idXJsKCNsbikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNmMmE1OCIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNiI+IDxwYXRoIGQ9Ik05MCA1MjAgVjQ3MCBROTAgNDAwIDE0MCAzOTUgSDI1MCBRMzAwIDQwMCAzMDAgNDcwIFY1MjAiLz48cGF0aCBkPSJNMTIyIDUyMCBWNDcwIFExMjUgNDA1IDE0MCAzOTUiLz4gPHJlY3QgeD0iODAiIHk9IjUxNSIgd2lkdGg9IjIzMiIgaGVpZ2h0PSIxNiIgcng9IjMiLz48cGF0aCBkPSJNMTc2IDUzMSBWODIwIE0yMTYgNTMxIFY4MjAiLz48cGF0aCBkPSJNMTc2IDYyMCBMMTEyIDUzMSBNMTc2IDU5OCBMMTI2IDUzMSIvPjxwYXRoIGQ9Ik0xNDAgNDIwIHEzMCAtNiA2MCAyIE0xNjAgNDgwIHE0MCAtNCA3MCA0IE0yNTAgNDMwIHEyMCA0IDQwIDAiIHN0cm9rZS13aWR0aD0iMS4yIi8+IDxwYXRoIGQ9Ik0yMzIgNDcwIFYzNTAgSDI0MCBWNDcwIi8+PHBhdGggZD0iTTI0MCAzNTIgSDI5MCBWMzg1IEgyNDAiLz48Y2lyY2xlIGN4PSIyMzYiIGN5PSI0NzAiIHI9IjgiLz4gPHBhdGggZD0iTTExMCA0NDAgaDQwIE0xMTAgNDU1IGgzMCIvPiA8L2c+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbHRlcj0idXJsKCNwYXBlcikiLz48L3N2Zz4=", "future": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODQ0IiB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCI+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbGw9IiNmYmZhZjUiLz48ZGVmcz4gPGZpbHRlciBpZD0id2MiIHg9Ii0xMCUiIHk9Ii0xMCUiIHdpZHRoPSIxMjAlIiBoZWlnaHQ9IjEyMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjAyNSIgbnVtT2N0YXZlcz0iMyIgc2VlZD0iNCIgcmVzdWx0PSJuIi8+PGZlRGlzcGxhY2VtZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9Im4iIHNjYWxlPSIxMCIvPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEuNCIvPjwvZmlsdGVyPiA8ZmlsdGVyIGlkPSJsbiI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuMDYiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjMiIHJlc3VsdD0ibiIvPjxmZURpc3BsYWNlbWVudE1hcCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJuIiBzY2FsZT0iMyIvPjwvZmlsdGVyPiA8ZmlsdGVyIGlkPSJwYXBlciI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuOSIgbnVtT2N0YXZlcz0iMiIgc2VlZD0iNSIvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0iMCAwIDAgMCAwLjQ1IDAgMCAwIDAgMC4zOCAwIDAgMCAwIDAuMyAwIDAgMCAwLjA1IDAiLz48L2ZpbHRlcj4gPC9kZWZzPiA8ZyBmaWx0ZXI9InVybCgjd2MpIiBvcGFjaXR5PSIuNTgiPiA8cGF0aCBkPSJNODAgNzYwIFYzMzAgQTExNSAxMTUgMCAwIDEgMzEwIDMzMCBWNzYwWiIgZmlsbD0iI2JjZDZmMCIvPiA8ZWxsaXBzZSBjeD0iMTQwIiBjeT0iMzgwIiByeD0iNDUiIHJ5PSIxMyIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSIxNjUiIGN5PSIzNjgiIHJ4PSIyOCIgcnk9IjEzIiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjI1MCIgY3k9IjQ3MCIgcng9IjUwIiByeT0iMTMiIGZpbGw9IiNmZmYiLz4gPGNpcmNsZSBjeD0iMjYyIiBjeT0iMzAwIiByPSIzMCIgZmlsbD0iI2YyY2Y1YyIvPiA8cGF0aCBkPSJNODAgNzYwIEwyMCA3NjAgTC00MCA4NDQgSDQzMCBMMzcwIDc2MCBMMzEwIDc2MCIgZmlsbD0iI2VmZTNjNCIvPiA8cGF0aCBkPSJNMTIwIDI1MCBMLTQwIDg0NCBIMjAwWiIgZmlsbD0iI2Y0ZGM4YSIgb3BhY2l0eT0iLjU1Ii8+PHBhdGggZD0iTTI3MCAyNTAgTDE4MCA4NDQgSDM4MFoiIGZpbGw9IiNmNGRjOGEiIG9wYWNpdHk9Ii40NSIvPiA8cGF0aCBkPSJNODAgMzMwIEwyMiAzMDAgVjc5MCBMODAgNzYwWiIgZmlsbD0iI2QyZDljOCIvPjxwYXRoIGQ9Ik0zMTAgMzMwIEwzNjggMzAwIFY3OTAgTDMxMCA3NjBaIiBmaWxsPSIjZDJkOWM4Ii8+IDxyZWN0IHg9IjYwIiB5PSI3NTUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMjAiIHJ4PSI0IiBmaWxsPSIjYTBhYzk0Ii8+IDxwYXRoIGQ9Ik02MCA3OTAgcTIwIC0zMCA0MCAwIHExMCAtMjAgMjUgMCIgZmlsbD0iIzlkYjA3YSIvPjxjaXJjbGUgY3g9Ijg1IiBjeT0iNzcwIiByPSI5IiBmaWxsPSIjZThhM2I4Ii8+PGNpcmNsZSBjeD0iMTA1IiBjeT0iNzY4IiByPSI3IiBmaWxsPSIjZjJjZjVjIi8+IDwvZz4gPGcgZmlsdGVyPSJ1cmwoI2xuKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWQ2YTUyIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii42NSI+IDxwYXRoIGQ9Ik04MCA3NjAgVjMzMCBBMTE1IDExNSAwIDAgMSAzMTAgMzMwIFY3NjAiLz48cGF0aCBkPSJNOTIgNzYwIFYzMzIgQTEwMyAxMDMgMCAwIDEgMjk4IDMzMiBWNzYwIi8+IDxsaW5lIHgxPSIxOTUiIHkxPSIyMTciIHgyPSIxOTUiIHkyPSI3NjAiLz48bGluZSB4MT0iOTIiIHkxPSI0MjAiIHgyPSIyOTgiIHkyPSI0MjAiLz48bGluZSB4MT0iOTIiIHkxPSI1OTAiIHgyPSIyOTgiIHkyPSI1OTAiLz4gPHBhdGggZD0iTTgwIDMzMCBMMjIgMzAwIFY3OTAgTDgwIDc2MCIvPjxwYXRoIGQ9Ik0zMTAgMzMwIEwzNjggMzAwIFY3OTAgTDMxMCA3NjAiLz4gPHBhdGggZD0iTTE1MCAzMzAgcTggLTggMTYgMCBxOCAtOCAxNiAwIiBzdHJva2U9IiMyZjRmOGYiLz48cGF0aCBkPSJNMjE1IDMwMCBxNiAtNiAxMiAwIHE2IC02IDEyIDAiIHN0cm9rZT0iIzJmNGY4ZiIvPjxwYXRoIGQ9Ik0yMzUgNDAwIHE1IC01IDEwIDAgcTUgLTUgMTAgMCIgc3Ryb2tlPSIjMmY0ZjhmIi8+IDwvZz48cmVjdCB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCIgZmlsdGVyPSJ1cmwoI3BhcGVyKSIvPjwvc3ZnPg==", "home": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODQ0IiB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCI+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbGw9IiNmZGY5ZjUiLz48ZGVmcz4gPGZpbHRlciBpZD0id2MiIHg9Ii0xMCUiIHk9Ii0xMCUiIHdpZHRoPSIxMjAlIiBoZWlnaHQ9IjEyMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjAyNSIgbnVtT2N0YXZlcz0iMyIgc2VlZD0iMjEiIHJlc3VsdD0ibiIvPjxmZURpc3BsYWNlbWVudE1hcCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJuIiBzY2FsZT0iMTAiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxLjQiLz48L2ZpbHRlcj4gPGZpbHRlciBpZD0ibG4iPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjA2IiBudW1PY3RhdmVzPSIyIiBzZWVkPSIzIiByZXN1bHQ9Im4iLz48ZmVEaXNwbGFjZW1lbnRNYXAgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0ibiIgc2NhbGU9IjMiLz48L2ZpbHRlcj4gPGZpbHRlciBpZD0icGFwZXIiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjkiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjUiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMC40NSAwIDAgMCAwIDAuMzggMCAwIDAgMCAwLjMgMCAwIDAgMC4wNSAwIi8+PC9maWx0ZXI+IDwvZGVmcz48ZyBmaWx0ZXI9InVybCgjd2MpIiBvcGFjaXR5PSIuNiI+PHBhdGggZD0iTS0xMCAyMDAgUTEyMCAxMjAgMjAwIDE2MCBUNDEwIDExMCIgc3Ryb2tlPSIjYzliOWE2IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA4IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTS0xMCA3NjAgUTEwMCA3MzAgMjIwIDc2MCBUNDEwIDc0MCIgc3Ryb2tlPSIjYzliOWE2IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA4IiBmaWxsPSJub25lIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzUgOTUpIHJvdGF0ZSgtMTApIHNjYWxlKDAuOTUgMC45NSkgdHJhbnNsYXRlKC01NSAtMzUpIj48cGF0aCBkPSJNNzIgNDQgQzc0IDMyIDcyIDIyIDY2IDEyIEM2MCAyMCA1OCAyOCA1OCAzNCBDNjIgMzggNjcgNDEgNzIgNDRaIiBmaWxsPSIjZDRkZGNhIiBvcGFjaXR5PSIuNyIvPjxwYXRoIGQ9Ik0yNCA1NCBMNCA0NCBMOCA1NCBMMiA2MiBMMTAgNjQgTDYgNzIgTDI4IDYyWiIgZmlsbD0iI2VjZWVlOSIvPjxwYXRoIGQ9Ik0xOCA1NCBDMjggNDQgNDggNDIgNjQgNDYgQzcwIDQ0IDc0IDQwIDc2IDM0IEM3OCAyNiA4NiAyMiA5MyAyNiBDOTggMjkgOTkgMzYgOTUgNDEgTDk1IDQ3IEM5MiA1NCA4NiA2MCA3NiA2NCBDNjIgNzAgNDIgNzAgMzAgNjQgQzI0IDYxIDIwIDU4IDE4IDU0WiIgZmlsbD0iI2ZjZmNmOSIvPjxwYXRoIGQ9Ik02NCA0NyBDNjYgMzAgNjAgMTQgNDggNCBDNDIgMCAzMiAwIDIyIDYgQzMwIDEwIDM0IDE0IDM2IDE4IEMyOCAxNiAyMiAxOCAxNiAyMiBDMjYgMjYgMzIgMzAgMzYgMzQgQzMwIDM0IDI2IDM2IDIyIDQwIEMzNCA0NSA0NiA0OSA2NCA0N1oiIGZpbGw9IiNkNGRkY2EiLz48cGF0aCBkPSJNOTUgNDEgTDEwNCA0NCBMOTUgNDdaIiBmaWxsPSIjZThiODYwIi8+PGNpcmNsZSBjeD0iODkiIGN5PSIzMiIgcj0iMiIgZmlsbD0iIzNkMmEyMiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwMSA0NCkgcm90YXRlKDE0KSI+PHJlY3Qgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMSIgZmlsbD0iI2ZkZjlmNSIgc3Ryb2tlPSIjZDRhNTJjIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Ik0wIDAgTDkgNyBMMTggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRhNTJjIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxjaXJjbGUgY3g9IjkiIGN5PSI3IiByPSIyLjIiIGZpbGw9IiNkNGE1MmMiLz48L2c+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxNSA4MCkgcm90YXRlKDgpIHNjYWxlKC0wLjggMC44KSB0cmFuc2xhdGUoLTU1IC0zNSkiPjxwYXRoIGQ9Ik03MiA0NCBDNzQgMzIgNzIgMjIgNjYgMTIgQzYwIDIwIDU4IDI4IDU4IDM0IEM2MiAzOCA2NyA0MSA3MiA0NFoiIGZpbGw9IiNjZGQ4ZWUiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTI0IDU0IEw0IDQ0IEw4IDU0IEwyIDYyIEwxMCA2NCBMNiA3MiBMMjggNjJaIiBmaWxsPSIjZWNlZWU5Ii8+PHBhdGggZD0iTTE4IDU0IEMyOCA0NCA0OCA0MiA2NCA0NiBDNzAgNDQgNzQgNDAgNzYgMzQgQzc4IDI2IDg2IDIyIDkzIDI2IEM5OCAyOSA5OSAzNiA5NSA0MSBMOTUgNDcgQzkyIDU0IDg2IDYwIDc2IDY0IEM2MiA3MCA0MiA3MCAzMCA2NCBDMjQgNjEgMjAgNTggMTggNTRaIiBmaWxsPSIjZmNmY2Y5Ii8+PHBhdGggZD0iTTY0IDQ3IEM2NiAzMCA2MCAxNCA0OCA0IEM0MiAwIDMyIDAgMjIgNiBDMzAgMTAgMzQgMTQgMzYgMTggQzI4IDE2IDIyIDE4IDE2IDIyIEMyNiAyNiAzMiAzMCAzNiAzNCBDMzAgMzQgMjYgMzYgMjIgNDAgQzM0IDQ1IDQ2IDQ5IDY0IDQ3WiIgZmlsbD0iI2NkZDhlZSIvPjxwYXRoIGQ9Ik05NSA0MSBMMTA0IDQ0IEw5NSA0N1oiIGZpbGw9IiNlOGI4NjAiLz48Y2lyY2xlIGN4PSI4OSIgY3k9IjMyIiByPSIyIiBmaWxsPSIjM2QyYTIyIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAxIDQ0KSByb3RhdGUoMTQpIj48cmVjdCB3aWR0aD0iMTgiIGhlaWdodD0iMTIiIHJ4PSIxIiBmaWxsPSIjZmRmOWY1IiBzdHJva2U9IiMyZjRmOGYiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTAgMCBMOSA3IEwxOCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjRmOGYiIHN0cm9rZS13aWR0aD0iMS4zIi8+PGNpcmNsZSBjeD0iOSIgY3k9IjciIHI9IjIuMiIgZmlsbD0iIzJmNGY4ZiIvPjwvZz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzI1IDgxMikgcm90YXRlKC04KSBzY2FsZSgtMC44IDAuOCkgdHJhbnNsYXRlKC01NSAtMzUpIj48cGF0aCBkPSJNNzIgNDQgQzc0IDMyIDcyIDIyIDY2IDEyIEM2MCAyMCA1OCAyOCA1OCAzNCBDNjIgMzggNjcgNDEgNzIgNDRaIiBmaWxsPSIjZGNkN2I0IiBvcGFjaXR5PSIuNyIvPjxwYXRoIGQ9Ik0yNCA1NCBMNCA0NCBMOCA1NCBMMiA2MiBMMTAgNjQgTDYgNzIgTDI4IDYyWiIgZmlsbD0iI2VjZWVlOSIvPjxwYXRoIGQ9Ik0xOCA1NCBDMjggNDQgNDggNDIgNjQgNDYgQzcwIDQ0IDc0IDQwIDc2IDM0IEM3OCAyNiA4NiAyMiA5MyAyNiBDOTggMjkgOTkgMzYgOTUgNDEgTDk1IDQ3IEM5MiA1NCA4NiA2MCA3NiA2NCBDNjIgNzAgNDIgNzAgMzAgNjQgQzI0IDYxIDIwIDU4IDE4IDU0WiIgZmlsbD0iI2ZjZmNmOSIvPjxwYXRoIGQ9Ik02NCA0NyBDNjYgMzAgNjAgMTQgNDggNCBDNDIgMCAzMiAwIDIyIDYgQzMwIDEwIDM0IDE0IDM2IDE4IEMyOCAxNiAyMiAxOCAxNiAyMiBDMjYgMjYgMzIgMzAgMzYgMzQgQzMwIDM0IDI2IDM2IDIyIDQwIEMzNCA0NSA0NiA0OSA2NCA0N1oiIGZpbGw9IiNkY2Q3YjQiLz48cGF0aCBkPSJNOTUgNDEgTDEwNCA0NCBMOTUgNDdaIiBmaWxsPSIjZThiODYwIi8+PGNpcmNsZSBjeD0iODkiIGN5PSIzMiIgcj0iMiIgZmlsbD0iIzNkMmEyMiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwMSA0NCkgcm90YXRlKDE0KSI+PHJlY3Qgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMSIgZmlsbD0iI2ZkZjlmNSIgc3Ryb2tlPSIjNmIwMDIwIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Ik0wIDAgTDkgNyBMMTggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNmIwMDIwIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxjaXJjbGUgY3g9IjkiIGN5PSI3IiByPSIyLjIiIGZpbGw9IiM2YjAwMjAiLz48L2c+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1IDgxNikgcm90YXRlKDYpIHNjYWxlKDAuNzIgMC43MikgdHJhbnNsYXRlKC01NSAtMzUpIj48cGF0aCBkPSJNNzIgNDQgQzc0IDMyIDcyIDIyIDY2IDEyIEM2MCAyMCA1OCAyOCA1OCAzNCBDNjIgMzggNjcgNDEgNzIgNDRaIiBmaWxsPSIjZGRkMmVjIiBvcGFjaXR5PSIuNyIvPjxwYXRoIGQ9Ik0yNCA1NCBMNCA0NCBMOCA1NCBMMiA2MiBMMTAgNjQgTDYgNzIgTDI4IDYyWiIgZmlsbD0iI2VjZWVlOSIvPjxwYXRoIGQ9Ik0xOCA1NCBDMjggNDQgNDggNDIgNjQgNDYgQzcwIDQ0IDc0IDQwIDc2IDM0IEM3OCAyNiA4NiAyMiA5MyAyNiBDOTggMjkgOTkgMzYgOTUgNDEgTDk1IDQ3IEM5MiA1NCA4NiA2MCA3NiA2NCBDNjIgNzAgNDIgNzAgMzAgNjQgQzI0IDYxIDIwIDU4IDE4IDU0WiIgZmlsbD0iI2ZjZmNmOSIvPjxwYXRoIGQ9Ik02NCA0NyBDNjYgMzAgNjAgMTQgNDggNCBDNDIgMCAzMiAwIDIyIDYgQzMwIDEwIDM0IDE0IDM2IDE4IEMyOCAxNiAyMiAxOCAxNiAyMiBDMjYgMjYgMzIgMzAgMzYgMzQgQzMwIDM0IDI2IDM2IDIyIDQwIEMzNCA0NSA0NiA0OSA2NCA0N1oiIGZpbGw9IiNkZGQyZWMiLz48cGF0aCBkPSJNOTUgNDEgTDEwNCA0NCBMOTUgNDdaIiBmaWxsPSIjZThiODYwIi8+PGNpcmNsZSBjeD0iODkiIGN5PSIzMiIgcj0iMiIgZmlsbD0iIzNkMmEyMiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwMSA0NCkgcm90YXRlKDE0KSI+PHJlY3Qgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMSIgZmlsbD0iI2ZkZjlmNSIgc3Ryb2tlPSIjYTMzMzVmIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Ik0wIDAgTDkgNyBMMTggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTMzMzVmIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxjaXJjbGUgY3g9IjkiIGN5PSI3IiByPSIyLjIiIGZpbGw9IiNhMzMzNWYiLz48L2c+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5NSAzOCkgcm90YXRlKDQpIHNjYWxlKDAuNSAwLjUpIHRyYW5zbGF0ZSgtNTUgLTM1KSI+PHBhdGggZD0iTTcyIDQ0IEM3NCAzMiA3MiAyMiA2NiAxMiBDNjAgMjAgNTggMjggNTggMzQgQzYyIDM4IDY3IDQxIDcyIDQ0WiIgZmlsbD0iI2YxZDNkZSIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMjQgNTQgTDQgNDQgTDggNTQgTDIgNjIgTDEwIDY0IEw2IDcyIEwyOCA2MloiIGZpbGw9IiNlY2VlZTkiLz48cGF0aCBkPSJNMTggNTQgQzI4IDQ0IDQ4IDQyIDY0IDQ2IEM3MCA0NCA3NCA0MCA3NiAzNCBDNzggMjYgODYgMjIgOTMgMjYgQzk4IDI5IDk5IDM2IDk1IDQxIEw5NSA0NyBDOTIgNTQgODYgNjAgNzYgNjQgQzYyIDcwIDQyIDcwIDMwIDY0IEMyNCA2MSAyMCA1OCAxOCA1NFoiIGZpbGw9IiNmY2ZjZjkiLz48cGF0aCBkPSJNNjQgNDcgQzY2IDMwIDYwIDE0IDQ4IDQgQzQyIDAgMzIgMCAyMiA2IEMzMCAxMCAzNCAxNCAzNiAxOCBDMjggMTYgMjIgMTggMTYgMjIgQzI2IDI2IDMyIDMwIDM2IDM0IEMzMCAzNCAyNiAzNiAyMiA0MCBDMzQgNDUgNDYgNDkgNjQgNDdaIiBmaWxsPSIjZjFkM2RlIi8+PHBhdGggZD0iTTk1IDQxIEwxMDQgNDQgTDk1IDQ3WiIgZmlsbD0iI2U4Yjg2MCIvPjxjaXJjbGUgY3g9Ijg5IiBjeT0iMzIiIHI9IjIiIGZpbGw9IiMzZDJhMjIiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDEgNDQpIHJvdGF0ZSgxNCkiPjxyZWN0IHdpZHRoPSIxOCIgaGVpZ2h0PSIxMiIgcng9IjEiIGZpbGw9IiNmZGY5ZjUiIHN0cm9rZT0iIzZiMDAyMCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNMCAwIEw5IDcgTDE4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZiMDAyMCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48Y2lyY2xlIGN4PSI5IiBjeT0iNyIgcj0iMi4yIiBmaWxsPSIjNmIwMDIwIi8+PC9nPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzAgMjAwKSByb3RhdGUoOCkiPjxyZWN0IHdpZHRoPSIzOCIgaGVpZ2h0PSI0NiIgZmlsbD0iI2ZkZjlmNSIgc3Ryb2tlPSIjNmIwMDIwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPjxyZWN0IHg9IjYiIHk9IjYiIHdpZHRoPSIyNiIgaGVpZ2h0PSIzMCIgZmlsbD0iI2U4YzI1YSIvPjxjaXJjbGUgY3g9IjE5IiBjeT0iMjEiIHI9IjciIGZpbGw9IiNmZGY5ZjUiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOCA1NjApIHJvdGF0ZSgtMTApIj48cmVjdCB3aWR0aD0iMzQiIGhlaWdodD0iNDIiIGZpbGw9IiNmZGY5ZjUiIHN0cm9rZT0iIzJmNGY4ZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiLz48cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iMjQiIGhlaWdodD0iMjgiIGZpbGw9IiNjOWQ0ZTgiLz48cGF0aCBkPSJNMTAgMjUgcTcgLTEyIDE0IDAiIHN0cm9rZT0iIzJmNGY4ZiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PC9nPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjgxNSIgcj0iMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZiMDAyMCIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iODE1IiByPSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNmIwMDIwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xMjAgMTIwIGMtNiAtOCAtMTYgMCAtOCA4IGw4IDggOCAtOCBjOCAtOCAtMiAtMTYgLTggLThaIiBmaWxsPSIjZTNhM2I4Ii8+PHBhdGggZD0iTTM3MCA0NzAgYy01IC03IC0xMyAwIC03IDcgbDcgNyA3IC03IGM2IC03IC0yIC0xNCAtNyAtN1oiIGZpbGw9IiNlM2EzYjgiLz48cGF0aCBkPSJNMjIgNDMwIGwzIDcgNyAzIC03IDMgLTMgNyAtMyAtNyAtNyAtMyA3IC0zWiBNMzMwIDMzMCBsMyA3IDcgMyAtNyAzIC0zIDcgLTMgLTcgLTcgLTMgNyAtM1ogTTgwIDUyMCBsMiA1IDUgMiAtNSAyIC0yIDUgLTIgLTUgLTUgLTIgNSAtMloiIGZpbGw9IiNlOGMyNWEiLz48L2c+PGcgZmlsdGVyPSJ1cmwoI2xuKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWE0NjNhIiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iLjU1Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NSA5NSkgcm90YXRlKC0xMCkgc2NhbGUoMC45NSAwLjk1KSB0cmFuc2xhdGUoLTU1IC0zNSkiPjxwYXRoIGQ9Ik0xOCA1NCBDMjggNDQgNDggNDIgNjQgNDYgQzcwIDQ0IDc0IDQwIDc2IDM0IEM3OCAyNiA4NiAyMiA5MyAyNiBDOTggMjkgOTkgMzYgOTUgNDEgTDk1IDQ3IEM5MiA1NCA4NiA2MCA3NiA2NCBDNjIgNzAgNDIgNzAgMzAgNjQgQzI0IDYxIDIwIDU4IDE4IDU0WiIvPjxwYXRoIGQ9Ik0yNCA1NCBMNCA0NCBMOCA1NCBMMiA2MiBMMTAgNjQgTDYgNzIgTDI4IDYyWiIvPjxwYXRoIGQ9Ik02NCA0NyBDNjYgMzAgNjAgMTQgNDggNCBDNDIgMCAzMiAwIDIyIDYgQzMwIDEwIDM0IDE0IDM2IDE4IEMyOCAxNiAyMiAxOCAxNiAyMiBDMjYgMjYgMzIgMzAgMzYgMzQgQzMwIDM0IDI2IDM2IDIyIDQwIEMzNCA0NSA0NiA0OSA2NCA0N1oiLz48cGF0aCBkPSJNNzIgNDQgQzc0IDMyIDcyIDIyIDY2IDEyIEM2MCAyMCA1OCAyOCA1OCAzNCBDNjIgMzggNjcgNDEgNzIgNDRaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxNSA4MCkgcm90YXRlKDgpIHNjYWxlKC0wLjggMC44KSB0cmFuc2xhdGUoLTU1IC0zNSkiPjxwYXRoIGQ9Ik0xOCA1NCBDMjggNDQgNDggNDIgNjQgNDYgQzcwIDQ0IDc0IDQwIDc2IDM0IEM3OCAyNiA4NiAyMiA5MyAyNiBDOTggMjkgOTkgMzYgOTUgNDEgTDk1IDQ3IEM5MiA1NCA4NiA2MCA3NiA2NCBDNjIgNzAgNDIgNzAgMzAgNjQgQzI0IDYxIDIwIDU4IDE4IDU0WiIvPjxwYXRoIGQ9Ik0yNCA1NCBMNCA0NCBMOCA1NCBMMiA2MiBMMTAgNjQgTDYgNzIgTDI4IDYyWiIvPjxwYXRoIGQ9Ik02NCA0NyBDNjYgMzAgNjAgMTQgNDggNCBDNDIgMCAzMiAwIDIyIDYgQzMwIDEwIDM0IDE0IDM2IDE4IEMyOCAxNiAyMiAxOCAxNiAyMiBDMjYgMjYgMzIgMzAgMzYgMzQgQzMwIDM0IDI2IDM2IDIyIDQwIEMzNCA0NSA0NiA0OSA2NCA0N1oiLz48cGF0aCBkPSJNNzIgNDQgQzc0IDMyIDcyIDIyIDY2IDEyIEM2MCAyMCA1OCAyOCA1OCAzNCBDNjIgMzggNjcgNDEgNzIgNDRaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyNSA4MTIpIHJvdGF0ZSgtOCkgc2NhbGUoLTAuOCAwLjgpIHRyYW5zbGF0ZSgtNTUgLTM1KSI+PHBhdGggZD0iTTE4IDU0IEMyOCA0NCA0OCA0MiA2NCA0NiBDNzAgNDQgNzQgNDAgNzYgMzQgQzc4IDI2IDg2IDIyIDkzIDI2IEM5OCAyOSA5OSAzNiA5NSA0MSBMOTUgNDcgQzkyIDU0IDg2IDYwIDc2IDY0IEM2MiA3MCA0MiA3MCAzMCA2NCBDMjQgNjEgMjAgNTggMTggNTRaIi8+PHBhdGggZD0iTTI0IDU0IEw0IDQ0IEw4IDU0IEwyIDYyIEwxMCA2NCBMNiA3MiBMMjggNjJaIi8+PHBhdGggZD0iTTY0IDQ3IEM2NiAzMCA2MCAxNCA0OCA0IEM0MiAwIDMyIDAgMjIgNiBDMzAgMTAgMzQgMTQgMzYgMTggQzI4IDE2IDIyIDE4IDE2IDIyIEMyNiAyNiAzMiAzMCAzNiAzNCBDMzAgMzQgMjYgMzYgMjIgNDAgQzM0IDQ1IDQ2IDQ5IDY0IDQ3WiIvPjxwYXRoIGQ9Ik03MiA0NCBDNzQgMzIgNzIgMjIgNjYgMTIgQzYwIDIwIDU4IDI4IDU4IDM0IEM2MiAzOCA2NyA0MSA3MiA0NFoiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjUgODE2KSByb3RhdGUoNikgc2NhbGUoMC43MiAwLjcyKSB0cmFuc2xhdGUoLTU1IC0zNSkiPjxwYXRoIGQ9Ik0xOCA1NCBDMjggNDQgNDggNDIgNjQgNDYgQzcwIDQ0IDc0IDQwIDc2IDM0IEM3OCAyNiA4NiAyMiA5MyAyNiBDOTggMjkgOTkgMzYgOTUgNDEgTDk1IDQ3IEM5MiA1NCA4NiA2MCA3NiA2NCBDNjIgNzAgNDIgNzAgMzAgNjQgQzI0IDYxIDIwIDU4IDE4IDU0WiIvPjxwYXRoIGQ9Ik0yNCA1NCBMNCA0NCBMOCA1NCBMMiA2MiBMMTAgNjQgTDYgNzIgTDI4IDYyWiIvPjxwYXRoIGQ9Ik02NCA0NyBDNjYgMzAgNjAgMTQgNDggNCBDNDIgMCAzMiAwIDIyIDYgQzMwIDEwIDM0IDE0IDM2IDE4IEMyOCAxNiAyMiAxOCAxNiAyMiBDMjYgMjYgMzIgMzAgMzYgMzQgQzMwIDM0IDI2IDM2IDIyIDQwIEMzNCA0NSA0NiA0OSA2NCA0N1oiLz48cGF0aCBkPSJNNzIgNDQgQzc0IDMyIDcyIDIyIDY2IDEyIEM2MCAyMCA1OCAyOCA1OCAzNCBDNjIgMzggNjcgNDEgNzIgNDRaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5NSAzOCkgcm90YXRlKDQpIHNjYWxlKDAuNSAwLjUpIHRyYW5zbGF0ZSgtNTUgLTM1KSI+PHBhdGggZD0iTTE4IDU0IEMyOCA0NCA0OCA0MiA2NCA0NiBDNzAgNDQgNzQgNDAgNzYgMzQgQzc4IDI2IDg2IDIyIDkzIDI2IEM5OCAyOSA5OSAzNiA5NSA0MSBMOTUgNDcgQzkyIDU0IDg2IDYwIDc2IDY0IEM2MiA3MCA0MiA3MCAzMCA2NCBDMjQgNjEgMjAgNTggMTggNTRaIi8+PHBhdGggZD0iTTI0IDU0IEw0IDQ0IEw4IDU0IEwyIDYyIEwxMCA2NCBMNiA3MiBMMjggNjJaIi8+PHBhdGggZD0iTTY0IDQ3IEM2NiAzMCA2MCAxNCA0OCA0IEM0MiAwIDMyIDAgMjIgNiBDMzAgMTAgMzQgMTQgMzYgMTggQzI4IDE2IDIyIDE4IDE2IDIyIEMyNiAyNiAzMiAzMCAzNiAzNCBDMzAgMzQgMjYgMzYgMjIgNDAgQzM0IDQ1IDQ2IDQ5IDY0IDQ3WiIvPjxwYXRoIGQ9Ik03MiA0NCBDNzQgMzIgNzIgMjIgNjYgMTIgQzYwIDIwIDU4IDI4IDU4IDM0IEM2MiAzOCA2NyA0MSA3MiA0NFoiLz48L2c+PHBhdGggZD0iTTE4MiA4MDggbDM0IDE2IE0xODAgODE2IGwzNCAxNiIgc3Ryb2tlPSIjNmIwMDIwIi8+PC9nPjxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiBmaWx0ZXI9InVybCgjcGFwZXIpIi8+PC9zdmc+", "friend": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODQ0IiB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCI+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbGw9IiNmYmY5ZjEiLz48ZGVmcz4gPGZpbHRlciBpZD0id2MiIHg9Ii0xMCUiIHk9Ii0xMCUiIHdpZHRoPSIxMjAlIiBoZWlnaHQ9IjEyMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjAyNSIgbnVtT2N0YXZlcz0iMyIgc2VlZD0iMTEiIHJlc3VsdD0ibiIvPjxmZURpc3BsYWNlbWVudE1hcCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJuIiBzY2FsZT0iMTAiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxLjQiLz48L2ZpbHRlcj4gPGZpbHRlciBpZD0ibG4iPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjA2IiBudW1PY3RhdmVzPSIyIiBzZWVkPSIzIiByZXN1bHQ9Im4iLz48ZmVEaXNwbGFjZW1lbnRNYXAgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0ibiIgc2NhbGU9IjMiLz48L2ZpbHRlcj4gPGZpbHRlciBpZD0icGFwZXIiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjkiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjUiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMC40NSAwIDAgMCAwIDAuMzggMCAwIDAgMCAwLjMgMCAwIDAgMC4wNSAwIi8+PC9maWx0ZXI+IDwvZGVmcz4gPGcgZmlsdGVyPSJ1cmwoI3djKSIgb3BhY2l0eT0iLjU4Ij4gPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjM5MCIgaGVpZ2h0PSI1MjAiIGZpbGw9IiNmMWVhZDIiLz4gPHBhdGggZD0iTTAgNjAgUTY1IDEwMCAxMzAgNjAgUTE5NSAxMDAgMjYwIDYwIFEzMjUgMTAwIDM5MCA2MCIgc3Ryb2tlPSIjYzliOThhIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz4gPHBhdGggZD0iTTMwIDcyIGwxMiAyMiAxMiAtMjJaIE0xMTAgODAgbDEyIDIyIDEyIC0yMlogTTE5MCA3MiBsMTIgMjIgMTIgLTIyWiBNMjcwIDgwIGwxMiAyMiAxMiAtMjJaIE0zNDAgNzIgbDEyIDIyIDEyIC0yMloiIGZpbGw9IiNlOGEzYjgiLz4gPGxpbmUgeDE9IjE5NSIgeTE9IjAiIHgyPSIxOTUiIHkyPSIxNTAiIHN0cm9rZT0iIzdhNmEzYSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE2MCAxOTAgUTE5NSAxNDAgMjMwIDE5MFoiIGZpbGw9IiM2YjAwMjAiLz48ZWxsaXBzZSBjeD0iMTk1IiBjeT0iMTk2IiByeD0iMTQiIHJ5PSI2IiBmaWxsPSIjZjRkYzhhIi8+IDxwYXRoIGQ9Ik0xNDAgMjAwIEw4MCA1MjAgSDMxMCBMMjUwIDIwMFoiIGZpbGw9IiNmNmU0YTgiIG9wYWNpdHk9Ii40NSIvPiA8ZWxsaXBzZSBjeD0iMTk1IiBjeT0iNjEwIiByeD0iMTg1IiByeT0iNTUiIGZpbGw9IiNkOWNmYTMiLz48cmVjdCB4PSIxODMiIHk9IjYxNSIgd2lkdGg9IjI0IiBoZWlnaHQ9IjIyOSIgZmlsbD0iIzhhN2EzZSIvPjxlbGxpcHNlIGN4PSIxOTUiIGN5PSI4NDAiIHJ4PSI2MCIgcnk9IjEyIiBmaWxsPSIjOGE3YTNlIi8+IDxwYXRoIGQ9Ik0xNzYgNTkwIFExNzAgNTM1IDE4MiA1MTUgSDIwOCBRMjIwIDUzNSAyMTQgNTkwWiIgZmlsbD0iI2M5ZDRlOCIvPiA8cGF0aCBkPSJNMTg4IDUxNiBMMTY4IDQ1MCBNMTk1IDUxNiBMMTk1IDQzMCBNMjAyIDUxNiBMMjIyIDQ1MCBNMTkwIDUxNiBMMTUwIDQ3MCBNMjAwIDUxNiBMMjQwIDQ3MCIgc3Ryb2tlPSIjNWU1NzEwIiBzdHJva2Utd2lkdGg9IjQiLz4gPHBhdGggZD0iTTE1NiA0NTUgUTE1NiA0MjUgMTY4IDQyMCBRMTgwIDQyNSAxODAgNDU1IFExNjggNDYzIDE1NiA0NTVaIiBmaWxsPSIjYjgzNDRhIi8+PHBhdGggZD0iTTE4MyA0MzUgUTE4MyA0MDMgMTk1IDM5OCBRMjA3IDQwMyAyMDcgNDM1IFExOTUgNDQzIDE4MyA0MzVaIiBmaWxsPSIjZTA4YWEzIi8+PHBhdGggZD0iTTIxMCA0NTUgUTIxMCA0MjUgMjIyIDQyMCBRMjM0IDQyNSAyMzQgNDU1IFEyMjIgNDYzIDIxMCA0NTVaIiBmaWxsPSIjYjgzNDRhIi8+IDxwYXRoIGQ9Ik0xMzggNDc1IFExMzggNDUwIDE1MCA0NDYgUTE2MiA0NTAgMTYyIDQ3NSBRMTUwIDQ4MiAxMzggNDc1WiIgZmlsbD0iI2U4YTNiOCIvPjxwYXRoIGQ9Ik0yMjggNDc1IFEyMjggNDUwIDI0MCA0NDYgUTI1MiA0NTAgMjUyIDQ3NSBRMjQwIDQ4MiAyMjggNDc1WiIgZmlsbD0iI2U4YTNiOCIvPiA8cGF0aCBkPSJNMTg2IDQ5NSBxLTIyIC0xMCAtMjggOCBxMTYgNiAyOCAtOFogTTIwNCA0OTAgcTIyIC0xMCAyOCA4IHEtMTYgNiAtMjggLThaIiBmaWxsPSIjN2E4YTNlIi8+IDxwYXRoIGQ9Ik01MCA1NjUgaDcwIHY4IHEwIDM0IC0zNSAzNCBxLTM1IDAgLTM1IC0zNFoiIGZpbGw9IiNmZGY5ZjUiLz48ZWxsaXBzZSBjeD0iODUiIGN5PSI1NjYiIHJ4PSIzNSIgcnk9IjYiIGZpbGw9IiM4YTVhM2EiLz4gPHBhdGggZD0iTTI3MCA1NjUgaDcwIHY4IHEwIDM0IC0zNSAzNCBxLTM1IDAgLTM1IC0zNFoiIGZpbGw9IiNmZGY5ZjUiLz48ZWxsaXBzZSBjeD0iMzA1IiBjeT0iNTY2IiByeD0iMzUiIHJ5PSI2IiBmaWxsPSIjOGE1YTNhIi8+IDxlbGxpcHNlIGN4PSIxMzAiIGN5PSI2NDAiIHJ4PSIzNCIgcnk9IjkiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTA2IDYzNiBMMTMwIDYwNiBMMTU0IDYzNloiIGZpbGw9IiNlOGI4YzQiLz48cGF0aCBkPSJNMTA2IDYzNiBMMTMwIDYyNCBMMTU0IDYzNiIgZmlsbD0iI2Y2ZTBiMCIvPiA8Y2lyY2xlIGN4PSIyNTAiIGN5PSI2NDAiIHI9IjExIiBmaWxsPSIjYzlhMGQ2Ii8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iNjQzIiByPSIxMSIgZmlsbD0iI2U4YzI1YSIvPjxjaXJjbGUgY3g9IjI2MSIgY3k9IjYyNyIgcj0iMTEiIGZpbGw9IiNlOGEzYjgiLz4gPC9nPiA8ZyBmaWx0ZXI9InVybCgjbG4pIiBmaWxsPSJub25lIiBzdHJva2U9IiM0YTQ1MGQiIHN0cm9rZS13aWR0aD0iMS44IiBvcGFjaXR5PSIuNiI+IDxlbGxpcHNlIGN4PSIxOTUiIGN5PSI2MTAiIHJ4PSIxODUiIHJ5PSI1NSIvPjxwYXRoIGQ9Ik0xNzYgNTkwIFExNzAgNTM1IDE4MiA1MTUgSDIwOCBRMjIwIDUzNSAyMTQgNTkwIi8+IDxwYXRoIGQ9Ik01MCA1NjUgaDcwIHY4IHEwIDM0IC0zNSAzNCBxLTM1IDAgLTM1IC0zNFoiIHN0cm9rZT0iIzZiMDAyMCIvPjxwYXRoIGQ9Ik0xMjAgNTc1IHExOCAwIDE1IDE0IHEtMyAxMiAtMTggOSIgc3Ryb2tlPSIjNmIwMDIwIi8+IDxwYXRoIGQ9Ik0yNzAgNTY1IGg3MCB2OCBxMCAzNCAtMzUgMzQgcS0zNSAwIC0zNSAtMzRaIi8+PHBhdGggZD0iTTM0MCA1NzUgcTE4IDAgMTUgMTQgcS0zIDEyIC0xOCA5Ii8+IDxwYXRoIGQ9Ik03NSA1NDUgcTYgLTEyIDAgLTIyIE05NSA1NDUgcTYgLTEyIDAgLTIyIE0yOTUgNTQ1IHE2IC0xMiAwIC0yMiBNMzE1IDU0NSBxNiAtMTIgMCAtMjIiIHN0cm9rZT0iI2I4YTg4YSIvPiA8L2c+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbHRlcj0idXJsKCNwYXBlcikiLz48L3N2Zz4=", "none": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODQ0IiB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCI+PHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbGw9IiNmN2ZhZmUiLz48ZGVmcz4gPGZpbHRlciBpZD0id2MiIHg9Ii0xMCUiIHk9Ii0xMCUiIHdpZHRoPSIxMjAlIiBoZWlnaHQ9IjEyMCUiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjAyNSIgbnVtT2N0YXZlcz0iMyIgc2VlZD0iNyIgcmVzdWx0PSJuIi8+PGZlRGlzcGxhY2VtZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9Im4iIHNjYWxlPSIxMCIvPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEuNCIvPjwvZmlsdGVyPiA8ZmlsdGVyIGlkPSJsbiI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuMDYiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjMiIHJlc3VsdD0ibiIvPjxmZURpc3BsYWNlbWVudE1hcCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJuIiBzY2FsZT0iMyIvPjwvZmlsdGVyPiA8ZmlsdGVyIGlkPSJwYXBlciI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuOSIgbnVtT2N0YXZlcz0iMiIgc2VlZD0iNSIvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0iMCAwIDAgMCAwLjQ1IDAgMCAwIDAgMC4zOCAwIDAgMCAwIDAuMyAwIDAgMCAwLjA1IDAiLz48L2ZpbHRlcj4gPC9kZWZzPiA8ZyBmaWx0ZXI9InVybCgjd2MpIiBvcGFjaXR5PSIuNTgiPiA8cmVjdCB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCIgZmlsbD0iI2RkZThmNiIvPiA8ZWxsaXBzZSBjeD0iODAiIGN5PSIxNjAiIHJ4PSI3MCIgcnk9IjIwIiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjExMCIgY3k9IjE0NiIgcng9IjQyIiByeT0iMjAiIGZpbGw9IiNmZmYiLz4gPGVsbGlwc2UgY3g9IjMyMCIgY3k9IjU2MCIgcng9IjgwIiByeT0iMjAiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iMjg1IiBjeT0iNTQ4IiByeD0iNDUiIHJ5PSIxOCIgZmlsbD0iI2ZmZiIvPiA8ZWxsaXBzZSBjeD0iNzAiIGN5PSI3MDAiIHJ4PSI3NSIgcnk9IjE4IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjMzMCIgY3k9Ijc5MCIgcng9IjcwIiByeT0iMTYiIGZpbGw9IiNmZmYiLz4gPHBhdGggZD0iTTI0MCAxMjAgQzE2MCAxMjAgMTI4IDIwMCAxNDYgMjcwIEMxNjIgMzMwIDIxMiAzNzAgMjQwIDQwMCBDMjY4IDM3MCAzMTggMzMwIDMzNCAyNzAgQzM1MiAyMDAgMzIwIDEyMCAyNDAgMTIwWiIgZmlsbD0iI2E5YmNkZiIvPiA8cGF0aCBkPSJNMTg1IDEyNSBDMTcwIDIwMCAxODAgMzIwIDIyOCAzOTggTDI0MCA0MDAgQzIwNSAzMjAgMjAwIDIwMCAyMTUgMTIxWiIgZmlsbD0iIzdmOTViZSIvPiA8cGF0aCBkPSJNMjYyIDEyMSBDMjgwIDIwMCAyNzUgMzIwIDI1MiAzOTggTDI0MCA0MDAgQzI2MiAzMjAgMjY4IDIwMCAyNTUgMTIwWiIgZmlsbD0iIzJmNGY4ZiIgb3BhY2l0eT0iLjU1Ii8+IDxwYXRoIGQ9Ik0zMDAgMTM1IEMzMjAgMjAwIDMwMCAzMjAgMjUyIDM5OCBDMjg1IDMyMCAzMDAgMjEwIDI4NSAxMjhaIiBmaWxsPSIjN2Y5NWJlIi8+IDxwYXRoIGQ9Ik0xNDYgMjYyIFEyNDAgMzAwIDMzNCAyNjIiIHN0cm9rZT0iI2U4YzI1YSIgc3Ryb2tlLXdpZHRoPSI4IiBmaWxsPSJub25lIi8+IDxyZWN0IHg9IjIxNSIgeT0iNDU1IiB3aWR0aD0iNTAiIGhlaWdodD0iMzgiIHJ4PSI2IiBmaWxsPSIjYzQ5NTY0Ii8+IDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyMiA0MzYpIHJvdGF0ZSgtMTApIj48cmVjdCB3aWR0aD0iMzQiIGhlaWdodD0iMjMiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzdmOTViZSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTAgMCBMMTcgMTIgTDM0IDAiIHN0cm9rZT0iIzdmOTViZSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PC9nPiA8L2c+IDxnIGZpbHRlcj0idXJsKCNsbikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmM2Y2MyIgc3Ryb2tlLXdpZHRoPSIxLjgiIG9wYWNpdHk9Ii42Ij4gPHBhdGggZD0iTTI0MCAxMjAgQzE2MCAxMjAgMTI4IDIwMCAxNDYgMjcwIEMxNjIgMzMwIDIxMiAzNzAgMjQwIDQwMCBDMjY4IDM3MCAzMTggMzMwIDMzNCAyNzAgQzM1MiAyMDAgMzIwIDEyMCAyNDAgMTIwWiIvPiA8bGluZSB4MT0iMjI2IiB5MT0iMzk4IiB4Mj0iMjIyIiB5Mj0iNDU2Ii8+PGxpbmUgeDE9IjI1NCIgeTE9IjM5OCIgeDI9IjI1OCIgeTI9IjQ1NiIvPjxyZWN0IHg9IjIxNSIgeT0iNDU1IiB3aWR0aD0iNTAiIGhlaWdodD0iMzgiIHJ4PSI2Ii8+PHBhdGggZD0iTTIxNSA0NjcgSDI2NSBNMjE1IDQ3OSBIMjY1Ii8+IDxwYXRoIGQ9Ik03MCAzMzAgcTggLTggMTYgMCBxOCAtOCAxNiAwIi8+PHBhdGggZD0iTTExMCAzODAgcTYgLTYgMTIgMCBxNiAtNiAxMiAwIi8+PHBhdGggZD0iTTYwIDQyMCBxNSAtNSAxMCAwIHE1IC01IDEwIDAiLz4gPC9nPjxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiBmaWx0ZXI9InVybCgjcGFwZXIpIi8+PC9zdmc+"};
+
+/* ============ YORDAMCHILAR ============ */
+const tg = window.Telegram && window.Telegram.WebApp;
+const $ = id => document.getElementById(id);
+const uz = t => String(t).replace(/o'/g,"o‘").replace(/g'/g,"g‘").replace(/O'/g,"O‘").replace(/G'/g,"G‘").replace(/'/g,"’");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const haptic = t => { try { tg.HapticFeedback[t === "sel" ? "selectionChanged" : "impactOccurred"](t || "light") } catch (e) {} };
+function toast(t, ms = 2600) { const el = $("toast"); el.textContent = uz(t); el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), ms); }
+const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const fmtDate = d => { if (!d) return ""; const [y,m,dd] = d.slice(0,10).split("-"); return `${+dd}-${MONTHS[+m-1]}, ${y}`; };
+const dots = d => d ? d.slice(0,10).split("-").reverse().join(".") : "";
+let TODAY = new Date(Date.now() + 5*3600e3).toISOString().slice(0,10);
+const daysTo = d => Math.round((Date.parse(d) - Date.parse(TODAY)) / 864e5);
+const addDays = (d, n) => new Date(Date.parse(d) + n*864e5).toISOString().slice(0,10);
+
+/* ============ RANGLAR VA BEZAKLAR ============ */
+const ENVS = {
+  sage:{n:"Sage",fl:"#a0ac94",bg:"#e4e8dd",bd:"#a0ac94"}, sariq:{n:"Sariq",fl:"#d9b448",bg:"#f6ecc6",bd:"#d4aa3a"},
+  moviy:{n:"Och moviy",fl:"#7f95be",bg:"#e3e8f1",bd:"#7f95be"}, oliva:{n:"Oliva",fl:"#5e5710",bg:"#ece8d2",bd:"#5e5710"},
+  binafsha:{n:"Binafsha",fl:"#8a6fa8",bg:"#ece4f3",bd:"#8a6fa8"}, kraft:{n:"Kraft",fl:"#c49a6c",bg:"#e8d5bd",bd:"#a87c4f"},
+  pushti:{n:"Pushti",fl:"#e3a3b8",bg:"#f8e4ea",bd:"#d48aa3"}, toqkok:{n:"To'q ko'k",fl:"#223a6e",bg:"#d6dcea",bd:"#223a6e",dark:1},
+  toqqizil:{n:"To'q qizil",fl:"#7a1620",bg:"#efd9d9",bd:"#7a1620",dark:1}, kumush:{n:"Kumushrang",fl:"#b9bdc4",bg:"#eceef1",bd:"#9aa0a8"}
+};
+const SEALS = {star:["star","Yulduz"],planet:["planet","Saturn"],ripple:["ripple","Dengiz"],leaf:["leaf","Barg"],moon:["moon","Oy"],sun:["sun","Quyosh"],flower:["flower","Moychechak"],feather:["feather","Siyohdon"],chess:["chess","Piyoda"],puzzle:["puzzle","Mozayka"]};
+const WAX = {gold:["#d4a52c","#e8c25a","#a07a15","#f5df96","#6b4e0e"],blue:["#2f4f8f","#4a6db0","#1d3566","#8aa5dc","#e3ebfa"],bordo:["#6b0020","#8e1b3a","#4f0017","#a8455f","#f1dfc8"],pink:["#a3335f","#c04f7a","#771f43","#dd86a8","#fbe6ee"]};
+const BALLOONS = {moviy:["Moviy","#7f95be"],pushti:["Pushti","#e3a3b8"],sariq:["Sariq","#e8c25a"],binafsha:["Binafsha","#a58bc4"],sage:["Sage","#a0ac94"],oq:["Oq","#eceae4"]};
+const RIBBONS = {bordo:["Bordo","#6b0020"],sariq:["Sariq","#d4a52c"],moviy:["Ko'k","#2f4f8f"],pushti:["Pushti","#d06a8f"]};
+const PAPERS = {daftar:"Chiziqli daftar",kraft:"Kraft, cheti kuygan",gulli:"Chetlari gulli"};
+const MOODS = ["😊","🥰","😐","😔","😴"];
+
+const KINDS = {
+  future:{t:"Kelajakdagi o'zimga",s:"Kuni kelib ochiladi",env:"sage",wax:"gold",seal:"moon",icon:"hourglass",c:{ac:"#a07a15",btn:"#d4a52c",btnT:"#3b2c06",txt:"#3e4a35",sub:"#6f7a64",edge:"#d8dccd",tint:"#fbf4dc",rule:"#e4e8dd",margin:"#e8c25a"},
+    hello:"Aziz kelajakdagi men,",sub:"Bugungi o'zingiz nimalarni aytmoqchi?",send:"Muhrlash va jo'natish"},
+  none:{t:"Hech kimga",s:"Shar bilan uchib ketadi",env:"moviy",wax:"blue",seal:"star",icon:"balloon",c:{ac:"#2f4f8f",btn:"#2f4f8f",btnT:"#e3ebfa",txt:"#2f3f63",sub:"#5a6c92",edge:"#cfd8ea",tint:"#e8eef7",rule:"#dfe6f2",margin:"#8aa5dc"},
+    hello:"",sub:"Ko'nglingizdagini yozing. Havo shari uni olib ketadi.",send:"Sharga bog'lab uchirish"},
+  friend:{t:"Do'stimga",s:"Kutilmagan sovg'a",env:"oliva",wax:"bordo",seal:"letter",icon:"heart",c:{ac:"#6b0020",btn:"#6b0020",btnT:"#fdf9f5",txt:"#4a450d",sub:"#6e6830",edge:"#ddd8c0",tint:"#f7e9ec",rule:"#ece8d2",margin:"#c9a7b0"},
+    hello:"Azizim ",sub:"Belgilangan kuni do'stingizga yetib boradi",send:"Muhrlash"},
+  past:{t:"O'tmishdagi menga",s:"Eski sana muhri bilan",env:"binafsha",wax:"pink",seal:"feather",icon:"clock-hour-4",c:{ac:"#a3335f",btn:"#8a6fa8",btnT:"#fff",txt:"#3f2a58",sub:"#6d5a8a",edge:"#ddd0ec",tint:"#f3ecf8",rule:"#ece4f3",margin:"#c9a7d6"},
+    hello:"Aziz o'tmishdagi men,",sub:"O'sha paytdagi o'zingizga nima demoqchisiz?",send:"Muhrlash va saqlash"}
+};
+const QUESTIONS = {
+  future:["Hozir nimadan qo'rqasiz?","Bugun sizni nima xursand qildi?","Hozir eng ko'p kimni o'ylaysiz?","Qaysi odatingizdan qutulgan bo'lishni xohlaysiz?","Hozir eng sevimli qo'shig'ingiz, kitobingiz yoki filmingiz qaysi?","O'zingizda nimani qadrlaysiz?","Bir yildan keyin qayerda bo'lishni istaysiz?","Kelajakdagi o'zingizdan nimani so'ramoqchisiz?"],
+  friend:["U bilan eng kulgili xotirangiz qaysi?","Uni birinchi ko'rganingizda nima deb o'ylagansiz?","Unga hech aytmagan gapingiz bormi?","Undan nimani o'rgangansiz?","Uning sizga aytgan qaysi gapi esingizda qolgan?","U bilan qayerda, qanday uchrashishni istardingiz?","U siz uchun qanday inson? Bir so'z bilan ayting","Kelajakda unga nima tilaysiz?"],
+  past:["O'sha paytdagi o'zingizga nima demoqchisiz?","U nimadan qo'rqmasligi kerak edi?","U kimni ko'proq qadrlashi kerak edi?","Qaysi qaroringiz uchun minnatdorsiz?","O'shanda nimani bilmagan edingiz?","Qaysi orzuingiz ushaldi?","O'tmishdagi o'zingizdan nima uchun kechirim so'raysiz?","Unga bitta maslahat bersangiz, qanday bo'lardi?"],
+  none:["Ko'nglingizda nima bor?","Nimani qo'yib yubormoqchisiz?","Hech kimga aytolmagan gapingiz bormi?","Sizni nima charchatyapti?","Hozir nimani juda xohlaysiz?","Kimni sog'inyapsiz?","Bugun nimadan xafa bo'ldingiz?","Ertaga nima yengillik keltirishini istaysiz?"]
+};
+const HOME_ORDER = ["future","none","past","friend"];
+
+/* surg'uch muhri (qirralari notekis) */
+let sealSeed = 3;
+function waxSVG(w, size) {
+  const [base, ring, dark, hi] = w;
+  let seed = (sealSeed += 7);
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const n = 22, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = 22 + (i % 2 ? 2.2 : -1) + rnd() * 2.4; pts.push([27 + r * Math.cos(a), 27 + r * Math.sin(a)]); }
+  let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+  for (let i = 1; i <= n; i++) { const q = pts[i - 1], p = pts[i % n]; d += ` Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${((p[0]+q[0])/2).toFixed(1)} ${((p[1]+q[1])/2).toFixed(1)}`; }
+  return `<svg viewBox="0 0 54 54" width="${size}" height="${size}"><path d="${d}Z" fill="${base}"/><path d="M14 46 Q12 52 15 53 Q18 52 16 46Z" fill="${base}"/><circle cx="27" cy="27" r="15.5" fill="none" stroke="${ring}" stroke-width="2.2"/><circle cx="27" cy="27" r="12.5" fill="none" stroke="${dark}" stroke-width="1" stroke-dasharray="2 2"/><path d="M15 19 Q20 13 28 12" stroke="${hi}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}
+function waxFor(kind, deco) {
+  const e = ENVS[deco.env || KINDS[kind].env];
+  return e && e.dark ? WAX.gold : WAX[KINDS[kind].wax];
+}
+function sealInner(kind, deco, size) {
+  const w = waxFor(kind, deco), sym = deco.seal || KINDS[kind].seal;
+  const fs = Math.round(size * .38);
+  if (sym === "letter") return `${waxSVG(w, size)}<b style="color:${w[4]};font-size:${Math.round(size*.44)}px">${esc(deco.letter || "N")}</b>`;
+  const ic = SEALS[sym] ? SEALS[sym][0] : KINDS[kind].icon;
+  return `${waxSVG(w, size)}<i class="ti ti-${ic}" style="color:${w[4]};font-size:${fs}px"></i>`;
+}
+function envHTML(kind, deco, w, opt = {}) {
+  deco = deco || {};
+  const e = ENVS[deco.env || KINDS[kind].env], h = Math.round(w * .66), s = Math.round(w * (opt.seal || .32));
+  const stamp = opt.stamp ? `<div class="stamp" style="border-color:${waxFor(kind,deco)[0]};color:${e.fl};font-size:${Math.round(w*.07)}px"><i class="ti ti-${opt.stamp}"></i></div>` : "";
+  return `<div class="env ${opt.cls||""}" style="width:${w}px;height:${h}px;background:${e.bg};border:1.5px solid ${e.bd}"><div class="fl" style="border-width:${Math.round(h*.52)}px ${w/2}px 0;border-color:${e.fl}"></div>${stamp}<div class="seal ${opt.sealCls||""}" style="top:${Math.round(h*.52 - s*.62)}px;width:${s}px;height:${s}px">${sealInner(kind, deco, s)}</div>${opt.inner||""}</div>`;
+}
+function balloonSVG(color, ribbon, w = 30) {
+  return `<svg viewBox="0 0 30 40" width="${w}" height="${w*4/3}"><path d="M15 2 C6 2 3 10 5 16 C7 22 12 25 15 28 C18 25 23 22 25 16 C27 10 24 2 15 2Z" fill="${color}"/><path d="M10 4 C8 10 9 18 14 27" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/><path d="M12 28 L13 33 M18 28 L17 33" stroke="#8a6238"/><rect x="11" y="32" width="8" height="6" rx="1" fill="#b98a55"/><path d="M15 28 q-3 3 0 5" stroke="${ribbon}" stroke-width="1.6" fill="none"/></svg>`;
+}
+
+/* matnni xavfsiz ko'rsatish (faqat b, i, br, div, p va savol qatorlari) */
+function clean(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
+  const out = document.createElement("div");
+  const walk = (src, dst) => {
+    for (const n of src.childNodes) {
+      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.textContent)); continue; }
+      if (n.nodeType !== 1) continue;
+      const tag = n.tagName;
+      let el;
+      if (tag === "B" || tag === "STRONG") el = document.createElement("b");
+      else if (tag === "I" || tag === "EM") el = document.createElement("i");
+      else if (tag === "BR") { dst.appendChild(document.createElement("br")); continue; }
+      else if (tag === "DIV" || tag === "P") { el = document.createElement("div"); if (n.classList.contains("q")) el.className = "q"; }
+      else el = document.createElement("span");
+      walk(n, el); dst.appendChild(el);
+    }
+  };
+  walk(doc.body.firstChild, out);
+  return out.innerHTML;
+}
+const plainLen = html => (new DOMParser().parseFromString(html, "text/html").body.textContent || "").length;
+
+/* ============ SERVER BILAN ALOQA ============ */
+async function api(action, data = {}) {
+  if (DEMO) return mock(action, data);
+  let r;
+  try {
+    r = await fetch(FN_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, initData: tg ? tg.initData : "", ...data }) });
+  } catch (e) { throw new Error("net"); }
+  const j = await r.json().catch(() => ({ error: "server" }));
+  if (!r.ok || j.error) throw new Error(j.error || "server");
+  return j;
+}
+const ERR = {net:"Internet bilan aloqa yo'q. Qayta urinib ko'ring.",server:"Serverda xatolik. Birozdan keyin urinib ko'ring.",auth:"Ilovani Telegram ichida oching.",auth_old:"Ilovani yopib, qayta oching.",bad_pin:"PIN noto'g'ri",locked:"Juda ko'p urinish. 10 daqiqadan keyin qayta urinib ko'ring.",bad_date:"Ertangi yoki undan keyingi sanani tanlang",empty:"Maktub bo'sh. Bir-ikki so'z yozing 🙂",too_long:"Maktub juda uzun",not_yet:"Hali ochilish kuni kelmadi",not_found:"Maktub topilmadi",taken:"Bu maktub boshqa odamga tegishli",not_yours:"Bu maktub sizga tegishli emas",no_hint:"Eslatma yozing",bad_year:"Yilni tanlang"};
+const errText = e => uz(ERR[e.message] || ERR.server);
+
+/* ============ HOLAT ============ */
+let ME = null, PIN = null, NAV = [], W = null, PENDING = null, GUIDE_I = 0, GUIDE_BACK = null;
+
+function setBg(k) { const b = $("bg"); b.style.backgroundImage = BG[k] ? `url("${BG[k]}")` : "none"; b.style.backgroundPosition = k === "home" ? "center bottom" : "center center"; b.style.setProperty("--veil", k === "home" ? "0" : ".42"); }
+function show(id, opts = {}) {
+  document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+  if (opts.push !== false && NAV[NAV.length - 1] !== id) NAV.push(id);
+  const back = !["s-home", "s-load", "s-gate", "s-guide", "s-pinset"].includes(id) || (id === "s-guide" && GUIDE_BACK);
+  try { back ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {}
+  try { tg.setHeaderColor("#fdf9f5"); tg.setBackgroundColor("#fdf9f5"); } catch (e) {}
+}
+function goBack() {
+  const cur = NAV.pop();
+  if (cur === "s-write" && W && W.dirty) {
+    NAV.push(cur);
+    const msg = uz("Yozganlaringiz saqlanmaydi. Chiqasizmi?");
+    const go = ok => { if (ok) { W.dirty = false; goBack(); } };
+    try { if (tg && tg.showConfirm && tg.platform !== "unknown") return tg.showConfirm(msg, go); } catch (e) {}
+    return go(confirm(msg));
+  }
+  if (cur === "s-guide" && GUIDE_BACK) { const b = GUIDE_BACK; GUIDE_BACK = null; NAV = NAV.filter(x => x !== "s-guide"); return show(b, { push: false }); }
+  let prev = NAV[NAV.length - 1] || "s-home";
+  if (["s-pin", "s-env", "s-sent"].includes(prev)) { NAV.pop(); prev = NAV[NAV.length - 1] || "s-home"; }
+  if (prev === "s-home") return home();
+  if (prev === "s-box" && $("s-box").dataset.box) return openBox($("s-box").dataset.box, { push: false });
+  show(prev, { push: false });
+}
+function applyTheme(kind) {
+  const c = kind ? KINDS[kind].c : null, r = document.documentElement.style;
+  const set = (k, v) => r.setProperty(k, v);
+  if (!c) { ["--ac","--acText","--txt","--sub","--edge","--tint","--rule","--margin"].forEach(k => r.removeProperty(k)); return; }
+  set("--ac", c.ac); set("--acText", c.btnT); set("--txt", c.txt); set("--sub", c.sub); set("--edge", c.edge); set("--tint", c.tint); set("--rule", c.rule); set("--margin", c.margin);
+  document.querySelectorAll("#s-write .btn,#s-sent .btn").forEach(b => { b.style.background = c.btn; b.style.color = c.btnT; });
+}
+
+/* ============ BOTTOM SHEET ============ */
+function sheet(html, onMount) {
+  $("sheetBody").innerHTML = html; $("shade").classList.add("on"); $("sheet").classList.add("on");
+  try { tg.BackButton.show(); } catch (e) {}
+  onMount && onMount($("sheetBody"));
+}
+function closeSheet() { $("shade").classList.remove("on"); $("sheet").classList.remove("on"); }
+$("shade").onclick = closeSheet;
+
+/* ============ PIN KLAVIATURASI ============ */
+function pinPad(el, onDone) {
+  let v = "";
+  el.innerHTML = `<div class="dots">${"<i></i>".repeat(4)}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k => k === "" ? "<span></span>" : `<button data-k="${k}">${k}</button>`).join("")}</div>`;
+  const ds = el.querySelectorAll(".dots i");
+  const paint = () => ds.forEach((d, i) => d.classList.toggle("f", i < v.length));
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    haptic("sel");
+    const k = b.dataset.k;
+    if (k === "⌫") v = v.slice(0, -1); else if (v.length < 4) v += k;
+    paint();
+    if (v.length === 4) { const val = v; setTimeout(() => onDone(val, () => { v = ""; paint(); const d = el.querySelector(".dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); haptic("heavy"); }), 120); }
+  });
+}
+
+/* PIN o'rnatish yoki yangilash */
+function pinSetup(reset) {
+  $("psSeal").innerHTML = sealInner("friend", { seal: "letter", letter: "🔑" }, 76).replace(/<b[^>]*>.*<\/b>/, '<i class="ti ti-key" style="color:#f1dfc8;font-size:30px"></i>');
+  $("psHint").style.display = "none"; $("psErr").textContent = "";
+  $("psBack").style.visibility = reset ? "visible" : "hidden";
+  $("psBack").onclick = () => show("s-pin");
+  let first = null;
+  const step1 = () => {
+    $("psTitle").textContent = uz(reset ? "Yangi PIN kod o'ylab toping" : "PIN kod o'ylab toping");
+    $("psSub").textContent = uz("Qutilaringiz va maktublaringiz shu 4 raqam bilan ochiladi");
+    $("psPad").style.display = "";
+    pinPad($("psPad"), v => { first = v; step2(); });
+  };
+  const step2 = () => {
+    $("psTitle").textContent = uz("PIN kodni takrorlang");
+    pinPad($("psPad"), (v, bad) => {
+      if (v !== first) { bad(); toast("PIN kodlar mos kelmadi. Qaytadan boshlang"); return setTimeout(step1, 900); }
+      $("psPad").style.display = "none"; $("psTitle").textContent = uz("Eslatma yozing");
+      $("psSub").textContent = uz("PIN kod nimaga bog'liq ekanini sizga eslatib turadi");
+      $("psHint").style.display = ""; $("psHintIn").value = ""; setTimeout(() => $("psHintIn").focus(), 200);
+    });
+  };
+  $("psSave").onclick = async () => {
+    const hint = $("psHintIn").value.trim();
+    if (!hint) { $("psErr").textContent = uz("Eslatma yozing"); return; }
+    $("psSave").disabled = true;
+    try {
+      const r = await api(reset ? "resetPin" : "setPin", { pin: first, hint });
+      PIN = first; ME.hasPin = true;
+      if (reset) { toast(r.removed ? `Yangi PIN qo'yildi. ${r.removed} ta xat o'chirildi` : "Yangi PIN qo'yildi"); const c = await api("me"); ME = c; }
+      else { try { tg.requestWriteAccess(() => {}); } catch (e) {} toast("PIN kod saqlandi 🔐"); }
+      NAV = []; home(); afterHome();
+    } catch (e) { $("psErr").textContent = errText(e); }
+    $("psSave").disabled = false;
+  };
+  step1(); show("s-pinset");
+}
+
+/* PIN so'rash va keyin davom etish */
+function withPin(next) {
+  if (PIN) return next();
+  const prev = (document.querySelector(".scr.on") || {}).id || "s-home";
+  $("pinSeal").innerHTML = sealInner("friend", { seal: "letter" }, 76).replace(/<b[^>]*>.*<\/b>/, '<i class="ti ti-lock" style="color:#f1dfc8;font-size:30px"></i>');
+  $("pinErr").textContent = ""; $("pinHintBox").style.display = "none";
+  pinPad($("pinPad"), async (v, bad) => {
+    try { await api("checkPin", { pin: v }); PIN = v; NAV = NAV.filter(x => x !== "s-pin"); show(prev, { push: false }); next(); }
+    catch (e) { bad(); $("pinErr").textContent = errText(e); }
+  });
+  show("s-pin");
+}
+$("pinBack").onclick = goBack;
+$("pinShowHint").onclick = async () => { try { const r = await api("hint"); $("pinHintTx").textContent = r.hint || uz("Eslatma yo'q"); $("pinHintBox").style.display = ""; } catch (e) { toast(errText(e)); } };
+$("pinReset").onclick = () => sheet(`<h2 style="text-align:center;color:var(--bordo)">${uz("PINni yangilash")}</h2>
+  <div class="sub" style="margin-top:8px">${uz("Yangi PIN qo'ysangiz, xavfsizlik uchun quyidagilar o'chib ketadi:")}</div>
+  <div class="row"><i class="ti ti-mail-opened"></i>${uz("Ochilgan maktublar")}</div><div class="row"><i class="ti ti-balloon"></i>${uz("Havo sharidagi xatlar")}</div><div class="row"><i class="ti ti-archive"></i>${uz("O'tmish qutisidagi xatlar")}</div>
+  <div class="hint" style="text-align:center;margin-top:10px">${uz("Yo'ldagi va hali kelmagan maktublar saqlanib qoladi.")}</div>
+  <button class="btn" id="rsGo" style="background:#a3335f">${uz("Tushundim, yangilash")}</button><button class="btn2" id="rsNo">${uz("Bekor qilish")}</button>`,
+  b => { b.querySelector("#rsNo").onclick = closeSheet; b.querySelector("#rsGo").onclick = () => { closeSheet(); pinSetup(true); }; });
+
+/* ============ QO'LLANMA ============ */
+const GUIDE = [
+  { h: "Muhrlangan maktublar", t: "Bu yerda maktub yozasiz, uni muhrlaysiz va qachon ochilishini o'zingiz tanlaysiz. Kuni kelganda bot sizga xabar beradi va maktub yetib keladi.",
+    ill: () => `<div style="position:relative;width:300px;height:250px"><div style="position:absolute;left:20px;top:40px;transform:rotate(-12deg)">${envHTML("none",{},130)}</div><div style="position:absolute;left:150px;top:30px;transform:rotate(10deg)">${envHTML("past",{},130)}</div><div style="position:absolute;left:55px;top:90px">${envHTML("friend",{seal:"feather"},190)}</div><i class="ti ti-sparkles" style="position:absolute;left:255px;top:10px;font-size:26px;color:#d4a52c"></i></div>` },
+  { h: "To'rt xil maktub", t: "Kimga yozishingizga qarab, maktub boshqacha yo'l bosadi.", top: true,
+    ill: () => `<div style="width:100%">${HOME_ORDER.map(k => `<div class="row" style="padding:9px 12px">${envHTML(k,{},62)}<div><div style="font-size:16px;font-weight:500;color:${KINDS[k].c.txt}">${uz(KINDS[k].t)}</div><div class="hint" style="font-size:13px">${uz({future:"Tanlagan kuningizda yetib keladi",none:"Sharga bog'lab uchirasiz",friend:"Belgilangan kuni yetib boradi",past:"Eski sana muhri bilan saqlanadi"}[k])}</div></div></div>`).join("")}</div>` },
+  { h: "Yozing va bezang", t: "Savollardan birini tanlang yoki erkin yozing. Rasm, niyatlar ro'yxati, qalin va qiya yozuv qo'shishingiz mumkin. Keyin konvert, muhr va qog'ozni tanlang.",
+    ill: () => `<div style="position:relative;width:300px;height:260px"><div class="paper daftar" style="position:absolute;left:30px;top:10px;width:190px;height:220px;min-height:0;transform:rotate(-4deg);font-size:14px;line-height:28px;--rule:#e4e8dd;--margin:#e8c25a;border-color:#d8dccd;color:#3e4a35">${uz("Aziz kelajakdagi men,")}<div class="q" style="color:#a07a15">${uz("Hozir nimadan qo'rqasiz?")}</div><b>Juda</b> <i>${uz("ko'p narsadan…")}</i></div><div style="position:absolute;left:172px;top:110px;width:120px;background:#fff;border-radius:14px;padding:10px;border:1px solid #e3d7c6;transform:rotate(5deg)"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${["sage","sariq","moviy","oliva","binafsha","pushti"].map(c => `<div style="width:26px;height:26px;border-radius:50%;background:${ENVS[c].fl}"></div>`).join("")}</div></div></div>` },
+  { h: "Muhrlang va kuting", t: "Muhrlangan maktubni kuni kelguncha hech kim, hatto siz ham ocholmaysiz. Do'stingizga yozsangiz, syurpriz qilishingiz yoki «maktub yo'lda» deb bildirishingiz mumkin.",
+    ill: () => `<div style="text-align:center">${envHTML("future",{seal:"moon"},220)}<div style="display:flex;justify-content:center;gap:10px;margin-top:16px">${[["218","kun"],["14","soat"],["32","daqiqa"]].map(a => `<div style="background:#fffffff2;border:1px solid #e3d7c6;border-radius:12px;padding:6px 14px"><div style="font-size:24px;font-weight:600;color:#3e4a35">${a[0]}</div><div class="hint">${a[1]}</div></div>`).join("")}</div></div>` },
+  { h: "Maktublaringiz xavfsiz", t: "Qutilaringiz PIN kod bilan himoyalangan. PINni unutsangiz, o'zingiz yozgan eslatma yordam beradi. Maktublaringizni sizdan boshqa hech kim o'qiy olmaydi.",
+    ill: () => `<div style="text-align:center"><div class="seal" style="position:relative;left:auto;transform:none;width:110px;height:110px;margin:0 auto">${waxSVG(WAX.bordo,110)}<i class="ti ti-key" style="color:#f1dfc8;font-size:42px"></i></div><div class="dots" style="margin-top:24px"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><span class="pill" style="border-style:dashed"><i class="ti ti-bulb"></i> ${uz("Eslatma: o'sha qishloq")}</span></div>` }
+];
+function guide(from) {
+  GUIDE_I = 0; GUIDE_BACK = from || null; setBg("home"); applyTheme(null); renderGuide(); show("s-guide");
+}
+function renderGuide() {
+  const g = GUIDE[GUIDE_I];
+  const h = `<h1 style="margin-top:${g.top ? 8 : 14}px">${uz(g.h)}</h1><div class="sub" style="font-size:15.5px;margin-top:10px">${uz(g.t)}</div>`;
+  const ill = `<div class="ill rise" style="${g.top ? "min-height:0;margin-top:16px" : ""}">${g.ill()}</div>`;
+  $("gBody").innerHTML = g.top ? h + ill : ill + h;
+  $("gDots").innerHTML = GUIDE.map((_, i) => `<i class="${i === GUIDE_I ? "on" : ""}"></i>`).join("");
+  $("gNext").innerHTML = GUIDE_I < GUIDE.length - 1 ? uz("Keyingisi") : (GUIDE_BACK ? uz("Tushunarli") : `<i class="ti ti-pencil"></i> ${uz("Boshlash")}`);
+  $("gSkip").style.visibility = GUIDE_I < GUIDE.length - 1 ? "visible" : "hidden";
+}
+function guideDone() { try { localStorage.setItem("mm_guide", "1"); } catch (e) {} if (GUIDE_BACK) return goBack(); flow(); }
+$("gNext").onclick = () => { if (GUIDE_I < GUIDE.length - 1) { GUIDE_I++; renderGuide(); } else guideDone(); };
+$("gSkip").onclick = guideDone;
+let tx0 = 0;
+$("s-guide").addEventListener("touchstart", e => tx0 = e.touches[0].clientX, { passive: true });
+$("s-guide").addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx0; if (dx < -50 && GUIDE_I < GUIDE.length - 1) { GUIDE_I++; renderGuide(); } else if (dx > 50 && GUIDE_I > 0) { GUIDE_I--; renderGuide(); } });
+
+/* ============ KANAL ============ */
+const openChannel = () => { const u = "https://t.me/" + ((ME && ME.channel) || "izumidan"); try { tg.openTelegramLink(u); } catch (e) { window.open(u, "_blank"); } };
+$("gateGo").onclick = openChannel; $("homeCh").onclick = openChannel;
+$("gateAbout").onclick = () => guide("s-gate"); $("homeAbout").onclick = () => guide("s-home");
+$("gateCheck").onclick = async () => {
+  $("gateErr").textContent = "";
+  try { const r = await api("me"); ME = r; if (r.subscribed) flow(); else $("gateErr").textContent = uz("Obuna hali ko'rinmayapti. Kanalga obuna bo'lib, qayta bosing."); }
+  catch (e) { $("gateErr").textContent = errText(e); }
+};
+
+/* ============ BOSH SAHIFA ============ */
+function home() {
+  applyTheme(null); setBg("home"); NAV = ["s-home"];
+  $("homeGrid").innerHTML = HOME_ORDER.map(k => `<button class="kcard" data-k="${k}">${envHTML(k, {}, 150)}<div class="t" style="color:${KINDS[k].c.txt}">${uz(KINDS[k].t)}</div><div class="s" style="color:${KINDS[k].c.sub}">${uz(KINDS[k].s)}</div></button>`).join("");
+  $("homeGrid").querySelectorAll(".kcard").forEach(b => b.onclick = () => { haptic(); write(b.dataset.k); });
+  const c = (ME && ME.counts) || {};
+  $("arrBanner").style.display = c.arrived ? "" : "none";
+  $("arrTx").textContent = uz(`Sizga ${c.arrived} ta maktub keldi`);
+  const B = [["road","send","Yo'lda","Hali ochilmagan maktublar","#6b0020","#f7e9ec"],["balloon","balloon","Havo sharida","Hech kimga uchirgan xatlarim","#2f4f8f","#e3e8f1"],["past","archive","O'tmish qutisi","O'tmishdagi menga yozganlarim","#5d4680","#ece4f3"]];
+  $("homeBoxes").innerHTML = B.map(b => `<button class="bx" data-b="${b[0]}"><i class="ti ti-${b[1]}" style="color:${b[4]};font-size:20px"></i><div class="tt">${uz(b[2])}</div><div class="ss">${uz(b[3])}</div>${c[b[0]] ? `<div class="n" style="background:${b[5]};color:${b[4]}">${c[b[0]]} ta xat</div>` : ""}</button>`).join("");
+  $("homeBoxes").querySelectorAll(".bx").forEach(b => b.onclick = () => withPin(() => openBox(b.dataset.b)));
+  $("homeChName").textContent = "@" + ((ME && ME.channel) || "izumidan");
+  show("s-home", { push: false });
+}
+$("arrBanner").onclick = () => withPin(async () => {
+  try { const r = await api("list", { box: "arrived", pin: PIN }); if (r.letters.length === 1) sealed(r.letters[0]); else openBox("arrived"); }
+  catch (e) { toast(errText(e)); }
+});
+async function refreshMe() { try { ME = await api("me"); TODAY = ME.today || TODAY; } catch (e) {} }
+
+/* ============ YOZISH ============ */
+function write(kind, preset = {}) {
+  const K = KINDS[kind];
+  W = { kind, deco: { env: K.env, seal: K.seal, paper: "daftar", balloon: "moviy", ribbon: "bordo", letter: (ME && ME.firstName || "N").trim()[0].toUpperCase() }, mood: null, open_at: null, mode: "surprise", wishes: [""], photo: null, dirty: false, reply_to: preset.reply_to || null };
+  applyTheme(kind); setBg(kind);
+  $("wTitle").textContent = uz(K.t); $("wSub").textContent = uz(K.sub);
+  $("wTo").style.display = kind === "friend" ? "" : "none"; $("wToIn").value = preset.to || "";
+  $("wYear").style.display = kind === "past" ? "" : "none";
+  if (kind === "past") { const cy = +TODAY.slice(0, 4); $("wYearIn").innerHTML = Array.from({ length: 60 }, (_, i) => cy - 1 - i).map(y => `<option>${y}</option>`).join(""); $("wYearIn").value = cy - 5; }
+  $("wWishes").style.display = kind === "future" ? "" : "none"; $("wWishBox").style.display = "none";
+  $("wDate").style.display = kind === "future" || kind === "friend" ? "" : "none";
+  $("wMode").style.display = kind === "friend" ? "" : "none";
+  $("wDateIn").min = addDays(TODAY, 1); $("wDateIn").value = ""; $("wDateTx").textContent = uz("Sanani tanlang"); $("wDateN").textContent = "";
+  const p = $("wPaper");
+  p.className = "paper daftar";
+  const hello = kind === "friend" ? (preset.to ? `Azizim ${preset.to},` : "") : kind === "past" ? `Aziz ${$("wYearIn").value}-yildagi men,` : K.hello;
+  p.innerHTML = hello ? `<div>${esc(uz(hello))}</div><div><br></div>` : "";
+  p.dataset.ph = uz(kind === "none" ? "Ko'nglingizdagini yozing…" : "Yozishni boshlang…");
+  $("wPhoto").innerHTML = ""; $("wErr").textContent = "";
+  $("wMoods").innerHTML = MOODS.map(m => `<button data-m="${m}">${m}</button>`).join("");
+  $("wMoods").querySelectorAll("button").forEach(b => b.onclick = () => { W.mood = W.mood === b.dataset.m ? null : b.dataset.m; $("wMoods").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.m === W.mood)); haptic("sel"); });
+  $("wSendTx").textContent = uz(K.send);
+  $("wSend").querySelector(".ti").className = "ti ti-" + (kind === "none" ? "balloon" : "lock");
+  renderWishes(); renderDecoMini(); setMode("surprise"); countChars();
+  show("s-write");
+}
+$("wBack").onclick = goBack;
+$("wYearIn").onchange = () => { const f = $("wPaper").firstElementChild; if (f && /^Aziz \d{4}/.test(f.textContent)) f.textContent = uz(`Aziz ${$("wYearIn").value}-yildagi men,`); };
+$("wToIn").oninput = () => { const f = $("wPaper").firstElementChild, n = $("wToIn").value.trim(); if (!f || /^Azizim/.test(f.textContent) || !f.textContent.trim()) { if (f) f.textContent = n ? `Azizim ${n},` : ""; else if (n) $("wPaper").innerHTML = `<div>${esc("Azizim " + n + ",")}</div><div><br></div>`; } W.dirty = true; };
+function countChars() { const n = plainLen($("wPaper").innerHTML); $("wCount").textContent = `${n} / 3000`; $("wCount").style.color = n > 3000 ? "#a3335f" : ""; }
+$("wPaper").addEventListener("input", () => { W.dirty = true; countChars(); });
+$("wPaper").addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text")); });
+const fmt = c => e => { e.preventDefault(); $("wPaper").focus(); document.execCommand(c); syncTools(); };
+$("tBold").addEventListener("mousedown", fmt("bold")); $("tItal").addEventListener("mousedown", fmt("italic"));
+$("tBold").addEventListener("touchend", fmt("bold")); $("tItal").addEventListener("touchend", fmt("italic"));
+function syncTools() { try { $("tBold").classList.toggle("on", document.queryCommandState("bold")); $("tItal").classList.toggle("on", document.queryCommandState("italic")); } catch (e) {} }
+document.addEventListener("selectionchange", () => { if (document.activeElement === $("wPaper")) syncTools(); });
+$("tQ").onclick = () => sheet(`<h2 style="text-align:center">${uz("Savollar")}</h2><div class="sub">${uz("Savol tanlang, javobini maktubga yozasiz")}</div><div class="qlist">${QUESTIONS[W.kind].map((q, i) => `<button data-i="${i}">${uz(q)}</button>`).join("")}</div>`,
+  b => b.querySelectorAll(".qlist button").forEach(x => x.onclick = () => {
+    closeSheet();
+    const p = $("wPaper"), q = document.createElement("div"); q.className = "q"; q.contentEditable = "false"; q.textContent = uz(QUESTIONS[W.kind][x.dataset.i]);
+    const a = document.createElement("div"); a.innerHTML = "<br>";
+    if (p.lastElementChild && !p.lastElementChild.textContent.trim() && p.lastElementChild.className !== "q") p.lastElementChild.remove();
+    p.appendChild(q); p.appendChild(a);
+    const r = document.createRange(); r.setStart(a, 0); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); p.focus();
+    W.dirty = true; countChars();
+  }));
+$("tPhoto").onclick = () => $("photoIn").click();
+$("photoIn").onchange = () => {
+  const f = $("photoIn").files[0]; $("photoIn").value = ""; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const s = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    W.photo = c.toDataURL("image/jpeg", .8); URL.revokeObjectURL(url); W.dirty = true;
+    $("wPhoto").innerHTML = `<div class="photo"><img src="${W.photo}" alt=""><button class="x" id="phX"><i class="ti ti-x"></i></button></div>`;
+    $("phX").onclick = () => { W.photo = null; $("wPhoto").innerHTML = ""; };
+  };
+  img.onerror = () => toast("Bu rasmni ochib bo'lmadi");
+  img.src = url;
+};
+function renderWishes() {
+  const n = W.wishes.filter(x => x.trim()).length;
+  $("wWishN").textContent = n ? `${n} ta` : "";
+  $("wWishList").innerHTML = W.wishes.map((w, i) => `<div class="wish"><i class="ti ti-sparkles" style="color:var(--ac)"></i><input maxlength="140" data-i="${i}" value="${esc(w)}" placeholder="${uz("Bir yildan keyin men…")}">${W.wishes.length > 1 ? `<button data-d="${i}" class="hint"><i class="ti ti-x"></i></button>` : ""}</div>`).join("");
+  $("wWishList").querySelectorAll("input").forEach(x => x.oninput = () => { W.wishes[x.dataset.i] = x.value; W.dirty = true; $("wWishN").textContent = W.wishes.filter(y => y.trim()).length ? `${W.wishes.filter(y => y.trim()).length} ta` : ""; });
+  $("wWishList").querySelectorAll("[data-d]").forEach(x => x.onclick = () => { W.wishes.splice(+x.dataset.d, 1); renderWishes(); });
+  $("wWishAdd").style.display = W.wishes.length >= 5 ? "none" : "";
+}
+$("wWishTog").onclick = () => { const b = $("wWishBox"); b.style.display = b.style.display === "none" ? "" : "none"; };
+$("wWishAdd").onclick = () => { if (W.wishes.length < 5) { W.wishes.push(""); renderWishes(); $("wWishList").querySelector(`input[data-i="${W.wishes.length - 1}"]`).focus(); } };
+$("wDateIn").onchange = () => {
+  const v = $("wDateIn").value; if (!v) return;
+  if (v <= TODAY) { $("wDateIn").value = ""; toast(ERR.bad_date); return; }
+  W.open_at = v; $("wDateTx").textContent = uz(fmtDate(v)); $("wDateN").textContent = `${daysTo(v)} kun`;
+};
+function setMode(m) {
+  W.mode = m; $("wMode").querySelectorAll(".mode").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  const iz = $("wModeIz"); iz.style.background = m === "wait" ? "#ece8d2" : "#f7e9ec"; iz.style.color = m === "wait" ? "#3f3b0c" : "#5a1a2c";
+  iz.innerHTML = m === "wait"
+    ? uz(`Do'stingiz maktub yo'lda ekanini biladi, lekin ichini o'qiy olmaydi.<div class="st"><i class="ti ti-send"></i><span>Hozir unga havola yuborasiz</span></div><div class="st"><i class="ti ti-lock"></i><span>U qulflangan konvert va qancha kun qolganini ko'radi</span></div><div class="st"><i class="ti ti-bell"></i><span>Kuni kelganda bot <b>unga</b> o'zi xabar beradi</span></div>`)
+    : uz(`Do'stingiz maktub borligini bilmaydi. Kutilmagan sovg'a bo'ladi!<div class="st"><i class="ti ti-bell"></i><span>Belgilangan kuni bot <b>sizga</b> eslatma yuboradi</span></div><div class="st"><i class="ti ti-send"></i><span>Siz bitta tugma bilan maktubni do'stingizga jo'natasiz</span></div>`);
+}
+$("wMode").querySelectorAll(".mode").forEach(b => b.onclick = () => { setMode(b.dataset.m); haptic("sel"); });
+function renderDecoMini() {
+  if (W.kind === "none") $("wDecoMini").innerHTML = balloonSVG(BALLOONS[W.deco.balloon][1], RIBBONS[W.deco.ribbon][1], 22);
+  else $("wDecoMini").innerHTML = envHTML(W.kind, W.deco, 46, { seal: .38 });
+  $("wPaper").className = "paper " + W.deco.paper;
+}
+$("wDeco").onclick = () => decoSheet();
+function decoSheet() {
+  const k = W.kind, d = W.deco;
+  const preview = () => k === "none"
+    ? `<div style="display:flex;justify-content:center">${balloonSVG(BALLOONS[d.balloon][1], RIBBONS[d.ribbon][1], 84)}</div>`
+    : `<div style="display:flex;justify-content:center">${envHTML(k, d, 180, { stamp: "leaf" })}</div>`;
+  const sw = (obj, key, col) => `<div class="g5">${Object.entries(obj).map(([id, v]) => `<button class="sw ${d[key] === id ? "on" : ""}" data-key="${key}" data-v="${id}"><div class="d" style="background:${col(v)};${id === "oq" || id === "kumush" ? "border:1px solid #c9c4ba" : ""}"></div>${uz(v.n || v[0])}</button>`).join("")}</div>`;
+  const sealC = waxFor(k, d)[0];
+  const seals = `<div class="g5" style="--sealc:${sealC}">${k === "friend" ? `<button class="sw sym ${d.seal === "letter" ? "on" : ""}" data-key="seal" data-v="letter"><div class="d" style="font-family:Georgia,serif;font-weight:700">${esc(d.letter)}</div>${uz("Harf")}</button>` : ""}${Object.entries(SEALS).map(([id, v]) => `<button class="sw sym ${d.seal === id ? "on" : ""}" data-key="seal" data-v="${id}"><div class="d"><i class="ti ti-${v[0]}"></i></div>${uz(v[1])}</button>`).join("")}</div>`;
+  const letterPick = k === "friend" && d.seal === "letter" ? `<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span class="hint">${uz("Harf:")}</span><input class="inp" id="dLetter" maxlength="2" value="${esc(d.letter)}" style="width:70px;text-align:center;font-family:Georgia,serif;font-weight:700"></div>` : "";
+  const papers = `<div class="papers">${Object.entries(PAPERS).map(([id, n]) => `<button class="${d.paper === id ? "on" : ""}" data-key="paper" data-v="${id}"><div class="p paper ${id}" style="min-height:0;padding:0;${id === "daftar" ? "--rule:#d8dccd;--margin:#e8c25a" : ""}"></div>${uz(n)}</button>`).join("")}</div>`;
+  const body = k === "none"
+    ? `<div class="lbl">Shar rangi</div><div class="hint" style="margin-bottom:8px">Xatingiz qaysi sharda uchsin?</div>${sw(BALLOONS, "balloon", v => v[1])}<div class="lbl">Tasma rangi</div>${`<div class="g5">${Object.entries(RIBBONS).map(([id, v]) => `<button class="sw ${d.ribbon === id ? "on" : ""}" data-key="ribbon" data-v="${id}"><div class="d" style="background:${v[1]}"></div>${uz(v[0])}</button>`).join("")}</div>`}`
+    : `<div class="lbl">Konvert rangi</div><div class="hint" style="margin-bottom:8px">${uz("Maktubingiz qaysi konvertda yetib borsin?")}</div>${sw(ENVS, "env", v => v.fl)}<div class="lbl">Muhr belgisi</div><div class="hint" style="margin-bottom:8px">${uz("Surg'uch ustiga qaysi belgi bosilsin?")}</div>${seals}${letterPick}`;
+  sheet(`<h2 style="text-align:center">Bezash</h2><div id="dPrev" style="margin-top:10px">${preview()}</div>${uz(body)}<div class="lbl">${uz("Qog'oz turi")}</div><div class="hint" style="margin-bottom:8px">${uz("Maktubingiz qanday qog'ozga yozilsin?")}</div>${papers}<button class="btn" id="dOk" style="background:${KINDS[k].c.btn};color:${KINDS[k].c.btnT}">Tayyor</button>`, b => {
+    b.querySelectorAll("[data-key]").forEach(x => x.onclick = () => { d[x.dataset.key] = x.dataset.v; haptic("sel"); W.dirty = true; renderDecoMini(); decoSheet(); });
+    const li = b.querySelector("#dLetter"); if (li) li.oninput = () => { const v = li.value.trim().toUpperCase(); if (v) { d.letter = v; b.querySelector("#dPrev").innerHTML = preview(); renderDecoMini(); } };
+    b.querySelector("#dOk").onclick = closeSheet;
+  });
+}
+$("wSend").onclick = async () => {
+  const k = W.kind; $("wErr").textContent = "";
+  const html = clean($("wPaper").innerHTML), len = plainLen(html);
+  const greet = ($("wPaper").firstElementChild || {}).textContent || "";
+  if (len - greet.length < 3) return ($("wErr").textContent = uz("Maktub bo'sh. Bir-ikki so'z yozing 🙂"));
+  if (len > 3000) return ($("wErr").textContent = uz("Maktub 3000 belgidan oshmasin"));
+  if (k === "friend" && !$("wToIn").value.trim()) { $("wToIn").focus(); return ($("wErr").textContent = uz("Do'stingizning ismini yozing")); }
+  if ((k === "future" || k === "friend") && !W.open_at) return ($("wErr").textContent = uz("Maktub qaysi kuni ochilsin? Sanani tanlang"));
+  $("wSend").disabled = true;
+  try {
+    const r = await api("send", { kind: k, html, wishes: W.wishes, deco: W.deco, mood: W.mood, open_at: W.open_at, past_year: +$("wYearIn").value, recipient_name: $("wToIn").value.trim(), mode: W.mode, photo: W.photo, reply_to: W.reply_to });
+    W.dirty = false; haptic("medium"); sent(r); refreshMe();
+  } catch (e) { $("wErr").textContent = errText(e); }
+  $("wSend").disabled = false;
+};
+
+/* ============ JO'NATILDI ============ */
+function sent(r) {
+  const k = W.kind, K = KINDS[k];
+  let ill, h, p, extra = "";
+  if (k === "none") {
+    ill = `<div class="fly">${balloonSVG(BALLOONS[W.deco.balloon][1], RIBBONS[W.deco.ribbon][1], 120)}</div>`;
+    h = "Xatingiz uchib ketdi"; p = "U faqat sizga ko'rinadigan <b>Havo sharida</b> saqlanadi.";
+  } else {
+    ill = `<div class="fold">${envHTML(k, W.deco, 200, { stamp: "leaf", sealCls: "pop" })}</div>`;
+    if (k === "past") { h = "Xat O'tmish qutisiga tushdi"; p = `Konvertga <b>${$("wYearIn").value}</b>-yil muhri bosildi.`; }
+    else if (k === "future") { h = "Maktubingiz yo'lga chiqdi!"; p = `U <b>${fmtDate(W.open_at)}</b> kuni yetib keladi.<br>Shungacha uni hech kim, hatto siz ham ocholmaysiz.`; extra = `<div style="margin-top:10px;color:${K.c.ac}"><i class="ti ti-hourglass"></i> ${daysTo(W.open_at)} kun qoldi</div>`; }
+    else if (W.mode === "wait") { h = "Maktub tayyor!"; p = `Endi <b>${esc($("wToIn").value.trim())}</b> maktub yo'lda ekanini bilishi uchun unga havola yuboring.`; extra = `<button class="btn" id="shareBtn" style="background:#6b0020;color:#fdf9f5"><i class="ti ti-send"></i> ${esc($("wToIn").value.trim())}ga yuborish</button>`; }
+    else { h = "Syurpriz tayyor! 🎁"; p = `<b>${fmtDate(W.open_at)}</b> kuni bot sizga eslatadi, siz maktubni <b>${esc($("wToIn").value.trim())}</b>ga jo'natasiz.`; }
+  }
+  $("sentIll").innerHTML = ill; $("sentH").textContent = uz(h); $("sentP").innerHTML = uz(p); $("sentExtra").innerHTML = uz(extra);
+  const sb = $("shareBtn"); if (sb && r.share) sb.onclick = () => shareLink(r.share);
+  $("sentMore").onclick = () => write(k);
+  NAV = ["s-home"]; show("s-sent");
+}
+$("sentHome").onclick = () => { home(); };
+function shareLink(link) {
+  const u = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(uz("Senga muhrlangan maktub yo'lda ✉️"))}`;
+  try { tg.openTelegramLink(u); } catch (e) { window.open(u, "_blank"); }
+}
+
+/* ============ QUTILAR ============ */
+const BOX = {
+  road: { t: "Yo'ldagi maktublar", i: "send", c: "#6b0020", iz: "Muhrlangan, lekin hali ochilish kuni kelmagan maktublaringiz. Kuni kelganda bot xabar beradi." },
+  balloon: { t: "Havo sharidagi xatlar", i: "balloon", c: "#2f4f8f", iz: "\"Hech kimga\" yozib uchirgan xatlaringiz. Ularni faqat siz ko'rasiz.", empty: ["Havo sharingiz hali bo'sh", "\"Hech kimga\" bo'limida ko'nglingizdagini yozib, sharga bog'lab uchiring. U shu yerda faqat siz uchun saqlanadi.", "none"] },
+  past: { t: "O'tmish qutisi", i: "archive", c: "#8a6fa8", iz: "O'tmishdagi o'zingizga yozgan xatlaringiz. Har biriga o'sha yil muhri bosilgan.", empty: ["O'tmish qutisi hali bo'sh", "O'tmishdagi o'zingizga birinchi xatingizni yozing.", "past"] },
+  arrived: { t: "Sizga kelgan maktublar", i: "mail-opened", c: "#6b0020", iz: "Muhrni sindirish uchun maktubni tanlang." }
+};
+async function openBox(box, opt = {}) {
+  const B = BOX[box]; applyTheme(null); setBg(box === "balloon" ? "none" : box === "past" ? "past" : "home");
+  $("s-box").dataset.box = box;
+  $("bxIcon").className = "ti ti-" + B.i; $("bxIcon").style.color = B.c; $("bxTitle").textContent = uz(B.t); $("bxIz").textContent = uz(B.iz);
+  $("bxList").innerHTML = `<div class="spin" style="margin:30px auto"></div>`; $("bxOpened").innerHTML = "";
+  show("s-box", opt);
+  try {
+    const [r, op] = await Promise.all([api("list", { box, pin: PIN }), box === "road" ? api("list", { box: "opened", pin: PIN }) : null]);
+    TODAY = r.today || TODAY;
+    if (box === "arrived") r.letters.forEach(l => l._arr = true);
+    $("bxList").innerHTML = r.letters.length ? r.letters.map(itemHTML).join("") : emptyHTML(box);
+    if (op && op.letters.length) $("bxOpened").innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-top:22px"><i class="ti ti-mail-opened" style="color:#6b0020;font-size:20px"></i><h2 style="font-size:17px">${uz("Ochilgan maktublar")}</h2></div>` + op.letters.map(l => itemHTML({ ...l, _opened: true })).join("");
+    bindItems([...r.letters, ...(op ? op.letters.map(l => ({ ...l, _opened: true })) : [])]);
+  } catch (e) { $("bxList").innerHTML = `<div class="err">${errText(e)}</div>`; if (e.message === "bad_pin") { PIN = null; } }
+}
+$("bxBack").onclick = goBack;
+function emptyHTML(box) {
+  const E = BOX[box].empty;
+  if (!E) return `<div class="empty"><i class="ti ti-${BOX[box].i}" style="color:${BOX[box].c}"></i><div style="font-size:16px;font-weight:500;margin-top:6px">${uz(box === "road" ? "Yo'lda maktub yo'q" : "Yangi maktub yo'q")}</div><div class="hint" style="margin-top:4px">${uz(box === "road" ? "Kelajakdagi o'zingizga yoki do'stingizga maktub yozing." : "")}</div></div>`;
+  return `<div class="empty"><i class="ti ti-${BOX[box].i}" style="color:${BOX[box].c}"></i><div style="font-size:16px;font-weight:500;margin-top:6px">${uz(E[0])}</div><div class="hint" style="margin-top:4px;font-size:13px">${uz(E[1])}</div><button class="btn" data-w="${E[2]}" style="width:auto;display:inline-flex;padding:10px 18px;background:${BOX[box].c};color:#fff">${uz("Xat yozish")}</button></div>`;
+}
+function itemHTML(l) {
+  const k = l.kind, d = l.deco || {};
+  let ic, t, m, right = "";
+  if (k === "none") { ic = balloonSVG((BALLOONS[d.balloon] || BALLOONS.moviy)[1], (RIBBONS[d.ribbon] || RIBBONS.bordo)[1], 30); t = esc(l.first) || uz("Xat"); m = `${dots(l.created_at)} · ${new Date(l.created_at).toTimeString().slice(0, 5)}${l.mood ? " · " + l.mood : ""}`; }
+  else if (k === "past") { ic = `<div class="ystamp" style="transform:rotate(${(l.past_year % 3 - 1) * 8}deg)">${l.past_year}</div>`; t = uz(`${l.past_year}-yildagi menga`); m = uz(`Yozildi: ${dots(l.created_at)}`); }
+  else {
+    ic = `<div style="width:46px">${envHTML(k, d, 46, { seal: .38 })}</div>`;
+    if (l._opened) { t = k === "friend" ? uz(`${esc(l.from || uz("Do'stingiz"))}dan`) : uz("Kelajakdagi o'zimga"); m = uz(`Ochildi: ${dots(l.opened_at)}`); }
+    else if (l._arr) { t = k === "friend" ? uz(`${esc(l.from || uz("Do'stingiz"))}dan maktub`) : uz("O'tmishdagi o'zingizdan"); m = uz("Muhrni sindirish uchun bosing"); }
+    else if (k === "friend" && !l.mine) { t = uz(`${esc(l.from || uz("Do'stingiz"))}dan maktub`); m = uz(`Keldi: ${dots(l.open_at)}`); }
+    else {
+      t = k === "friend" ? `${esc(l.recipient_name)}ga <i class="ti ti-${l.mode === "wait" ? "hourglass" : "gift"}" style="font-size:13px;color:#6b0020"></i>` : uz("Kelajakdagi o'zimga");
+      const n = daysTo(l.open_at); m = `${dots(l.open_at)} · ${n > 0 ? n + uz(" kun qoldi") : uz("bugun")}`;
+      right = k === "friend" && l.mode === "wait" && l.share ? `<button class="ib" data-share="${esc(l.share)}" style="width:30px;height:30px;font-size:15px;color:#6b0020"><i class="ti ti-send"></i></button>` : `<i class="ti ti-lock" style="color:#a07a15"></i>`;
+    }
+  }
+  if (!right) right = `<i class="ti ti-chevron-right" style="color:var(--muted)"></i>`;
+  return `<div class="item" data-id="${l.id}" role="button">${ic}<div style="flex:1;min-width:0"><div class="t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</div><div class="m">${m}</div></div>${right}</div>`;
+}
+function bindItems(list) {
+  const by = Object.fromEntries(list.map(l => [l.id + (l._opened ? "o" : ""), l]));
+  document.querySelectorAll("#s-box [data-share]").forEach(b => b.onclick = e => { e.stopPropagation(); shareLink(b.dataset.share); });
+  document.querySelectorAll("#s-box [data-w]").forEach(b => b.onclick = () => write(b.dataset.w));
+  document.querySelectorAll("#bxList .item").forEach(el => el.onclick = () => itemTap(by[el.dataset.id]));
+  document.querySelectorAll("#bxOpened .item").forEach(el => el.onclick = () => itemTap(by[el.dataset.id + "o"]));
+}
+function itemTap(l) {
+  if (!l) return;
+  const box = $("s-box").dataset.box;
+  if (box === "road" && !l._opened) { const n = daysTo(l.open_at); return toast(n > 0 ? `Hali vaqti kelmadi: ${n} kun qoldi 🔒` : "Bugun yetib boradi ✉️"); }
+  if (box === "arrived") return sealed(l);
+  readLetter(l.id);
+}
+
+/* ============ MUHRNI SINDIRISH ============ */
+function sealed(l) {
+  const k = l.kind, d = l.deco || {};
+  applyTheme(k); setBg(k);
+  $("envFrom").textContent = k === "friend" ? uz(`Kimdan: ${l.from || "Do'stingiz"}`) : uz(`Kimdan: ${(l.created_at || "").slice(0, 4)}-yildagi siz`);
+  $("envH").textContent = uz(k === "friend" ? "Sizga maktub keldi" : "O'tmishdan maktub");
+  $("envBox").innerHTML = envHTML(k, d, 260, { stamp: "leaf", cls: "bigEnv", seal: .3 });
+  $("envCount").style.display = "none"; $("envTap").style.display = ""; $("envErr").textContent = ""; $("envExtra").innerHTML = ""; $("envExtra").style.display = "none";
+  const env = $("envBox").firstElementChild;
+  let busy = false;
+  env.onclick = () => withPin(async () => {
+    if (busy) return; busy = true; haptic("heavy");
+    const seal = env.querySelector(".seal"), html = seal.innerHTML;
+    seal.innerHTML = `<div class="h1" style="position:absolute;inset:0;clip-path:polygon(0 0,52% 0,44% 100%,0 100%)">${html}</div><div class="h2" style="position:absolute;inset:0;clip-path:polygon(52% 0,100% 0,100% 100%,44% 100%)">${html}</div>`;
+    env.classList.add("cracked"); $("envTap").style.display = "none";
+    try { const [r] = await Promise.all([api("open", { id: l.id, pin: PIN }), new Promise(ok => setTimeout(ok, 1100))]); renderRead(r.letter, true); refreshMe(); }
+    catch (e) { $("envErr").textContent = errText(e); busy = false; }
+  });
+  show("s-env");
+}
+$("envBack").onclick = goBack;
+
+function teaser(c) {
+  applyTheme("friend"); setBg("friend");
+  $("envFrom").textContent = uz(`Sizga ${c.from || "do'stingiz"}dan`);
+  $("envH").textContent = uz("muhrlangan maktub yo'lda!");
+  $("envBox").innerHTML = envHTML("friend", c.deco || {}, 240, { stamp: "lock", seal: .3 });
+  $("envTap").style.display = "none"; $("envErr").textContent = "";
+  const tick = () => {
+    const ms = Date.parse(c.open_at + "T00:00:00+05:00") - Date.now();
+    if (ms <= 0) { $("envCount").innerHTML = ""; return; }
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    $("envCount").innerHTML = `<div style="display:flex;justify-content:center;gap:8px;margin-top:14px">${[[d, "kun"], [h, "soat"], [m, "daqiqa"]].map(a => `<div style="background:#ece8d2;border-radius:10px;padding:6px 14px"><div style="font-size:22px;font-weight:600">${a[0]}</div><div class="hint">${a[1]}</div></div>`).join("")}</div>`;
+  };
+  tick(); clearInterval(teaser._t); teaser._t = setInterval(tick, 30000);
+  $("envCount").style.display = "";
+  $("envExtra").innerHTML = `<div class="hint" style="font-size:13px">${uz("Kuni kelganda sizga xabar beramiz 🔔")}</div><button class="btn2" id="tzWrite">${uz("Men ham maktub yozaman")}</button>`;
+  $("envExtra").style.display = "";
+  $("tzWrite").onclick = () => home();
+  show("s-env");
+}
+
+/* ============ O'QISH ============ */
+async function readLetter(id) {
+  try { const r = await api("open", { id, pin: PIN }); renderRead(r.letter, false); }
+  catch (e) { toast(errText(e)); if (e.message === "bad_pin") PIN = null; }
+}
+function renderRead(l, fresh) {
+  const k = l.kind, d = l.deco || {};
+  applyTheme(k); setBg(k);
+  const p = $("rdPaper"); p.className = "paper readp " + (d.paper || "daftar");
+  let meta = k === "past" ? uz(`Yozildi: ${dots(l.created_at)} · ${new Date(l.created_at).toTimeString().slice(0, 5)}`) : `${dots(l.created_at)} · ${new Date(l.created_at).toTimeString().slice(0, 5)}`;
+  if (k === "friend") meta = uz(`${esc(l.from)}dan · `) + dots(l.created_at);
+  const stamp = k === "past" ? `<div class="stampY"><span style="font-size:9px">Kimga</span><span style="font-size:15px;font-weight:600">${l.past_year}</span></div>` : "";
+  const photo = l.photo ? `<div style="text-align:right"><div class="photo" style="transform:rotate(4deg)"><img src="${esc(l.photo)}" alt=""></div></div>` : "";
+  p.innerHTML = `${stamp}<div class="meta" style="${stamp ? "padding-right:64px" : ""}"><span>${meta}</span><span>${l.mood || ""}</span></div><div>${clean(l.html)}</div>${photo}`;
+  $("rdTop").textContent = uz(k === "none" ? "Havo sharidagi xat" : k === "past" ? "O'tmish qutisi" : k === "friend" ? "Do'stingizdan maktub" : "O'tmishdan maktub");
+  let wish = "";
+  if (k === "future" && l.wishes && l.wishes.length) {
+    const marks = l.wish_marks || [];
+    wish = `<div style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:16px;font-weight:500"><i class="ti ti-sparkles" style="color:#a07a15"></i> ${uz("Niyatlaringiz amalga oshdimi?")}</div>` +
+      l.wishes.map((w, i) => `<div class="wrow"><div style="flex:1">${esc(w)}</div><button class="mk ${marks[i] === "done" ? "done" : ""}" data-i="${i}" data-v="done"><i class="ti ti-check"></i></button><button class="mk ${marks[i] === "wait" ? "wait" : ""}" data-i="${i}" data-v="wait"><i class="ti ti-hourglass"></i></button></div>`).join("") +
+      `<div class="hint" id="wishSum" style="text-align:center;margin-top:8px"></div>`;
+  }
+  $("rdWishes").innerHTML = wish;
+  const sum = () => { const m = l.wish_marks || [], dn = m.filter(x => x === "done").length; const el = $("wishSum"); if (el) el.textContent = m.filter(Boolean).length ? uz(`${l.wishes.length} ta niyatdan ${dn} tasi amalga oshdi 🌟`) : uz("Har bir niyatni belgilang: ✅ amalga oshdi, ⏳ hali yo'lda"); };
+  sum();
+  $("rdWishes").querySelectorAll(".mk").forEach(b => b.onclick = async () => {
+    const m = (l.wish_marks || []).slice(); m[b.dataset.i] = m[b.dataset.i] === b.dataset.v ? null : b.dataset.v; l.wish_marks = m; haptic("sel");
+    $("rdWishes").querySelectorAll(`.mk[data-i="${b.dataset.i}"]`).forEach(x => x.className = "mk " + (m[b.dataset.i] === x.dataset.v ? x.dataset.v : ""));
+    sum(); try { await api("mark", { id: l.id, pin: PIN, marks: m }); } catch (e) {}
+  });
+  const c = KINDS[k].c; let btns = "";
+  if (l.canReply) btns = `<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="rdReply" style="margin:0;background:#6b0020;color:#fdf9f5;font-size:14px"><i class="ti ti-arrow-back-up"></i> ${uz("Javob yozish")}</button><button class="btn2" id="rdSave" style="margin:0"><i class="ti ti-archive"></i> ${uz("Saqlash")}</button></div>`;
+  else if (k === "future") btns = `<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="rdAgain" style="margin:0;background:${c.btn};color:${c.btnT};font-size:14px"><i class="ti ti-pencil"></i> ${uz("Javob maktub")}</button><button class="btn2" id="rdSave" style="margin:0"><i class="ti ti-archive"></i> ${uz("Saqlash")}</button></div>`;
+  else btns = `<div style="display:flex;gap:8px;margin-top:14px"><button class="btn2" id="rdBack2" style="margin:0"><i class="ti ti-arrow-left"></i> ${uz("Ortga")}</button><button class="btn2" id="rdDel" style="margin:0;border-color:#c9a7b0;color:#a3335f"><i class="ti ti-trash"></i> ${uz("O'chirish")}</button></div>`;
+  $("rdBtns").innerHTML = btns;
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on("rdReply", () => write("friend", { to: l.from, reply_to: l.id }));
+  on("rdAgain", () => write("future"));
+  on("rdSave", () => { toast("Maktub \"Yo'lda\" qutisidagi Ochilgan maktublarda saqlandi"); home(); });
+  on("rdBack2", goBack);
+  on("rdDel", () => sheet(`<h2 style="text-align:center">${uz("Xatni o'chirasizmi?")}</h2><div class="sub" style="margin-top:6px">${uz("O'chirilgan xatni qaytarib bo'lmaydi.")}</div><button class="btn" id="dlYes" style="background:#a3335f">${uz("Ha, o'chirish")}</button><button class="btn2" id="dlNo">${uz("Bekor qilish")}</button>`, b => {
+    b.querySelector("#dlNo").onclick = closeSheet;
+    b.querySelector("#dlYes").onclick = async () => { closeSheet(); try { await api("delete", { id: l.id, pin: PIN }); toast("Xat o'chirildi"); refreshMe(); goBack(); } catch (e) { toast(errText(e)); } };
+  }));
+  if (fresh) { NAV = NAV.filter(x => x !== "s-env"); haptic("medium"); }
+  show("s-read");
+}
+$("rdBack").onclick = goBack;
+
+/* ============ ISHGA TUSHIRISH ============ */
+async function flow() {
+  if (!ME.subscribed) { applyTheme(null); setBg("home"); $("gateCh").textContent = "@" + ME.channel; $("gateIll").innerHTML = envHTML("friend", { seal: "feather" }, 200); return show("s-gate", { push: false }); }
+  let seen = false; try { seen = !!localStorage.getItem("mm_guide"); } catch (e) {}
+  if (!seen) return guide();
+  if (!ME.hasPin) return pinSetup(false);
+  home(); afterHome();
+}
+async function afterHome() {
+  const sp = PENDING; PENDING = null;
+  if (!sp) return;
+  if (sp === "open") { if (ME.counts.arrived) $("arrBanner").click(); return; }
+  if (sp.startsWith("m_")) {
+    try {
+      const c = await api("claim", { token: sp });
+      if (c.own) return toast(`Bu ${c.recipient_name}ga yozgan maktubingiz 🙂`);
+      if (c.arrived) { await refreshMe(); home(); sealed({ id: c.id, kind: "friend", deco: c.deco, from: c.from }); }
+      else teaser(c);
+    } catch (e) { toast(errText(e)); }
+  }
+}
+(async function start() {
+  // statik matnlardagi apostroflarni chiroyli qilish
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode());) if (n.parentElement && n.parentElement.tagName !== "SCRIPT" && n.parentElement.tagName !== "STYLE") n.textContent = uz(n.textContent);
+  document.querySelectorAll("[placeholder]").forEach(e => e.placeholder = uz(e.placeholder));
+  setBg("home");
+  if (tg) {
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor("#fdf9f5"); tg.setBackgroundColor("#fdf9f5"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+    try { tg.BackButton.onClick(() => { if ($("sheet").classList.contains("on")) return closeSheet(); goBack(); }); } catch (e) {}
+  }
+  if (!DEMO && !(tg && tg.initData)) { $("loadMsg").textContent = uz("Ilovani Telegram ichida oching 📮"); document.querySelector("#s-load .spin").style.display = "none"; return; }
+  try { ME = await api("me"); TODAY = ME.today || TODAY; PENDING = ME.startParam || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("startapp") || null; flow(); }
+  catch (e) { $("loadMsg").textContent = errText(e); document.querySelector("#s-load .spin").style.display = "none"; }
+})();
+
+/* ============ SINOV REJIMI (FN_URL bo'sh bo'lganda) ============ */
+const MOCK = { pin: null, hint: "", letters: [], sub: true };
+(function seed() {
+  const d = (n) => addDays(TODAY, n), now = new Date().toISOString();
+  MOCK.letters = [
+    { id: "a1", kind: "future", author_id: 1, deco: { env: "sage", seal: "moon", paper: "daftar" }, open_at: d(218), created_at: now, html: "<div>Aziz kelajakdagi men,</div>", wishes: [] },
+    { id: "a2", kind: "friend", author_id: 1, recipient_name: "Rayhon", mode: "surprise", deco: { env: "oliva", seal: "letter", letter: "N" }, open_at: d(79), created_at: now, html: "<div>Azizim Rayhon,</div>", share: "https://t.me/bot?startapp=m_x" },
+    { id: "b1", kind: "none", author_id: 1, deco: { balloon: "moviy", ribbon: "bordo", paper: "daftar" }, mood: "😔", created_at: now, html: "<div class=\"q\">Nimani qo'yib yubormoqchisiz?</div><div>Har narsani o'zim hal qilishim kerak, degan o'yni. Ba'zan yordam so'rash ham <b>kuch</b>…</div>" },
+    { id: "b2", kind: "none", author_id: 1, deco: { balloon: "pushti", ribbon: "sariq", paper: "gulli" }, mood: "😴", created_at: "2026-12-03T18:10:00Z", html: "<div>Ko'nglimdagi gaplar</div>" },
+    { id: "c1", kind: "past", author_id: 1, past_year: 2019, deco: { env: "binafsha", seal: "feather", paper: "kraft" }, created_at: now, html: "<div>Aziz 2019-yildagi men,</div><div class=\"q\">O'sha paytdagi o'zingizga nima demoqchisiz?</div><div>Har kunini <i>sekinroq</i> yasha…</div>" },
+    { id: "x1", kind: "future", author_id: 1, deco: { env: "sariq", seal: "sun", paper: "daftar" }, open_at: d(0), created_at: "2025-12-12T21:42:00Z", mood: "😔", html: "<div>Aziz kelajakdagi men,</div><div class=\"q\">Hozir nimadan qo'rqasiz?</div><div>Yangi ishga kirishdan <b>juda</b> qo'rqaman. Lekin <i>baribir urinib ko'raman</i>…</div><div>O'tmishdagi sen</div>", wishes: ["Haydovchilik guvohnomasini olaman", "Kitobimni tugataman"] }
+  ];
+})();
+async function mock(a, d) {
+  await new Promise(ok => setTimeout(ok, 250));
+  const L = MOCK.letters, today = TODAY;
+  const need = () => { if (d.pin !== MOCK.pin) throw new Error("bad_pin"); };
+  const first = h => h.replace(/<div class="q"[^>]*>.*?<\/div>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  switch (a) {
+    case "me": return { name: "Nilufar", firstName: "Nilufar", hasPin: !!MOCK.pin, subscribed: MOCK.sub, channel: "izumidan", bot: "demo", today, startParam: "", counts: { road: L.filter(l => ["future","friend"].includes(l.kind) && l.open_at > today && l.author_id === 1).length, balloon: L.filter(l => l.kind === "none").length, past: L.filter(l => l.kind === "past").length, arrived: L.filter(l => l.kind === "future" && l.open_at <= today && !l.opened_at).length } };
+    case "setPin": case "resetPin": MOCK.pin = d.pin; MOCK.hint = d.hint; return { ok: true, removed: 0 };
+    case "checkPin": need(); return { ok: true };
+    case "hint": return { hint: MOCK.hint };
+    case "send": { const id = "n" + Date.now(); L.unshift({ id, author_id: 1, created_at: new Date().toISOString(), ...d }); return { id, share: d.kind === "friend" ? "https://t.me/demo?startapp=m_demo" : null }; }
+    case "list": { need(); let r = d.box === "road" ? L.filter(l => ["future","friend"].includes(l.kind) && l.open_at > today) : d.box === "balloon" ? L.filter(l => l.kind === "none") : d.box === "past" ? L.filter(l => l.kind === "past") : d.box === "arrived" ? L.filter(l => l.kind === "future" && l.open_at <= today && !l.opened_at) : L.filter(l => l.opened_at); return { today, letters: r.map(l => ({ ...l, first: first(l.html), mine: true })) }; }
+    case "open": { need(); const l = L.find(x => x.id === d.id); if (!l) throw new Error("not_found"); if (l.kind === "future" && !l.opened_at) l.opened_at = new Date().toISOString(); return { letter: { ...l, from: "Nilufar", canReply: false } }; }
+    case "mark": return { ok: true };
+    case "delete": MOCK.letters = L.filter(l => l.id !== d.id); return { ok: true };
+    case "claim": return { id: "a2", from: "Nilufar", deco: { env: "oliva", seal: "letter", letter: "N" }, open_at: addDays(today, 79), arrived: false };
+  }
+}
+</script>
+</body>
+</html>
